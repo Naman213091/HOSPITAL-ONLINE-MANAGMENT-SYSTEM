@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore HMS — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --sidebar: #0a1628;
+    --sidebar-accent: #112240;
+    --primary: #1a6bff;
+    --primary-dark: #0050d9;
+    --success: #00c97b;
+    --warning: #f5a623;
+    --danger: #ff4757;
+    --info: #17c0eb;
+    --text: #1a2332;
+    --text-muted: #6b7a99;
+    --card: #ffffff;
+    --border: #e4eaf4;
+    --shadow: 0 2px 20px rgba(26,107,255,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,107,255,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    display:flex; min-height:100vh; background:linear-gradient(135deg,#0a1628 0%,#112240 50%,#1a3a6b 100%);
+    position:relative; overflow:hidden;
+  }
+  #loginPage::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(26,107,255,0.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,201,123,0.1) 0%, transparent 50%);
+  }
+  .login-left {
+    flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+    padding:60px; color:#fff; position:relative; z-index:1;
+  }
+  .login-logo { display:flex; align-items:center; gap:14px; margin-bottom:60px; }
+  .login-logo .logo-icon {
+    width:52px; height:52px; background:linear-gradient(135deg,var(--primary),var(--success));
+    border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:26px; box-shadow:0 8px 24px rgba(26,107,255,0.4);
+  }
+  .login-logo span { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; }
+  .login-left h1 { font-family:'Playfair Display',serif; font-size:52px; line-height:1.1; margin-bottom:20px; }
+  .login-left h1 span { color:#1a6bff; }
+  .login-left p { font-size:17px; color:rgba(255,255,255,0.65); max-width:440px; line-height:1.7; margin-bottom:40px; }
+  .login-stats { display:flex; gap:40px; }
+  .login-stat h3 { font-size:32px; font-weight:700; color:var(--primary); }
+  .login-stat p { font-size:13px; color:rgba(255,255,255,0.5); margin-top:2px; }
+  .login-right {
+    width:480px; display:flex; align-items:center; justify-content:center;
+    padding:40px; position:relative; z-index:1;
+  }
+  .login-card {
+    background:rgba(255,255,255,0.97); border-radius:24px; padding:44px;
+    width:100%; box-shadow:0 30px 80px rgba(0,0,0,0.3); backdrop-filter:blur(20px);
+  }
+  .login-card h2 { font-size:26px; font-weight:700; margin-bottom:6px; color:var(--text); }
+  .login-card p { font-size:14px; color:var(--text-muted); margin-bottom:32px; }
+  .form-group { margin-bottom:20px; }
+  .form-group label { font-size:13px; font-weight:600; color:var(--text); display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+  .form-control {
+    width:100%; padding:13px 16px; border:2px solid var(--border); border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text);
+    transition:all 0.2s; background:#f8faff; outline:none;
+  }
+  .form-control:focus { border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(26,107,255,0.1); }
+  .input-icon-wrap { position:relative; }
+  .input-icon-wrap .form-control { padding-left:44px; }
+  .input-icon-wrap .icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:18px; color:var(--text-muted); }
+  .captcha-box {
+    background:#f0f4f8; border:2px solid var(--border); border-radius:12px;
+    padding:14px 16px; display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:20px; cursor:pointer; transition:all 0.2s;
+  }
+  .captcha-box:hover { border-color:var(--primary); }
+  .captcha-left { display:flex; align-items:center; gap:12px; }
+  .captcha-checkbox {
+    width:22px; height:22px; border:2px solid #bfc9e0; border-radius:4px;
+    display:flex; align-items:center; justify-content:center; transition:all 0.3s; cursor:pointer; flex-shrink:0;
+  }
+  .captcha-checkbox.checked { background:var(--success); border-color:var(--success); }
+  .captcha-check { font-size:14px; color:#fff; display:none; }
+  .captcha-checkbox.checked .captcha-check { display:block; }
+  .captcha-spinner { width:14px; height:14px; border:2px solid var(--primary); border-top-color:transparent; border-radius:50%; animation:spin 0.6s linear infinite; display:none; }
+  .captcha-text { font-size:14px; color:var(--text); font-weight:500; }
+  .captcha-logo { font-size:10px; color:var(--text-muted); text-align:right; }
+  .captcha-logo div:first-child { font-size:18px; }
+  .captcha-math-challenge {
+    display:none; background:#fff3cd; border:2px solid #ffc107; border-radius:12px;
+    padding:14px 16px; margin-bottom:20px; align-items:center; gap:12px;
+  }
+  .captcha-math-challenge.show { display:flex; }
+  .captcha-math-challenge input {
+    width:70px; padding:8px 12px; border:2px solid var(--border); border-radius:8px;
+    font-size:15px; font-weight:700; text-align:center;
+  }
+  .btn-login {
+    width:100%; padding:15px; background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff; border:none; border-radius:12px; font-size:16px; font-weight:600;
+    cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif;
+    box-shadow:0 4px 20px rgba(26,107,255,0.35);
+  }
+  .btn-login:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(26,107,255,0.45); }
+  .btn-login:active { transform:translateY(0); }
+  .role-select { display:flex; gap:10px; margin-bottom:24px; }
+  .role-btn {
+    flex:1; padding:10px; border:2px solid var(--border); border-radius:10px;
+    background:#fff; cursor:pointer; font-size:12px; font-weight:600; text-align:center;
+    transition:all 0.2s; color:var(--text-muted);
+  }
+  .role-btn.active { border-color:var(--primary); background:rgba(26,107,255,0.07); color:var(--primary); }
+  .role-btn .icon { font-size:20px; display:block; margin-bottom:4px; }
+  .login-footer { text-align:center; margin-top:20px; font-size:13px; color:var(--text-muted); }
+  .login-footer a { color:var(--primary); text-decoration:none; font-weight:600; }
+  .error-msg { background:#fff0f0; border:1px solid #ffcdd2; color:var(--danger); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px; display:none; }
+
+  /* ===== MAIN APP ===== */
+  #appPage { display:none; min-height:100vh; }
+  .layout { display:flex; min-height:100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width:260px; background:var(--sidebar); color:#fff; display:flex; flex-direction:column;
+    position:fixed; top:0; left:0; height:100vh; z-index:100; transition:all 0.3s;
+    box-shadow:4px 0 30px rgba(0,0,0,0.2);
+  }
+  .sidebar-logo { padding:24px 20px; border-bottom:1px solid rgba(255,255,255,0.07); display:flex; align-items:center; gap:12px; }
+  .sidebar-logo .logo-icon {
+    width:40px; height:40px; background:linear-gradient(135deg,var(--primary),var(--success));
+    border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .sidebar-logo span { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; }
+  .sidebar-logo small { display:block; font-size:10px; color:rgba(255,255,255,0.4); font-weight:400; }
+  .sidebar-nav { flex:1; overflow-y:auto; padding:16px 0; }
+  .nav-section { padding:8px 20px 4px; font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:1.5px; text-transform:uppercase; }
+  .nav-item {
+    display:flex; align-items:center; gap:12px; padding:11px 20px; cursor:pointer;
+    transition:all 0.2s; color:rgba(255,255,255,0.6); font-size:14px; font-weight:500;
+    position:relative; margin:1px 10px; border-radius:10px;
+  }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:#fff; }
+  .nav-item.active { background:linear-gradient(135deg,rgba(26,107,255,0.3),rgba(26,107,255,0.15)); color:#fff; }
+  .nav-item.active::before { content:''; position:absolute; left:-10px; top:50%; transform:translateY(-50%); width:4px; height:60%; background:var(--primary); border-radius:0 4px 4px 0; }
+  .nav-item .icon { font-size:18px; width:22px; text-align:center; flex-shrink:0; }
+  .nav-badge { margin-left:auto; background:var(--danger); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; }
+  .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.07); }
+  .user-profile { display:flex; align-items:center; gap:12px; }
+  .avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--success)); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#fff; flex-shrink:0; }
+  .user-info small { display:block; font-size:11px; color:rgba(255,255,255,0.4); }
+  .user-info span { font-size:13px; font-weight:600; color:#fff; }
+  .logout-btn { margin-left:auto; background:rgba(255,71,87,0.15); border:none; color:var(--danger); padding:7px 10px; border-radius:8px; cursor:pointer; font-size:16px; transition:all 0.2s; }
+  .logout-btn:hover { background:rgba(255,71,87,0.3); }
+
+  /* Main Content */
+  .main-content { margin-left:260px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+  .topbar {
+    background:#fff; padding:0 30px; height:68px; display:flex; align-items:center;
+    justify-content:space-between; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50;
+    box-shadow:0 2px 16px rgba(0,0,0,0.04);
+  }
+  .topbar h2 { font-size:20px; font-weight:700; }
+  .topbar-right { display:flex; align-items:center; gap:16px; }
+  .topbar-btn {
+    width:40px; height:40px; border-radius:10px; background:var(--bg); border:none;
+    cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; position:relative; color:var(--text-muted);
+  }
+  .topbar-btn:hover { background:var(--border); color:var(--text); }
+  .notif-dot { position:absolute; top:8px; right:8px; width:8px; height:8px; background:var(--danger); border-radius:50%; border:2px solid #fff; }
+  .search-bar { display:flex; align-items:center; gap:8px; background:var(--bg); border:1.5px solid var(--border); border-radius:10px; padding:8px 14px; width:260px; }
+  .search-bar input { border:none; background:transparent; font-size:14px; font-family:'DM Sans',sans-serif; outline:none; color:var(--text); width:100%; }
+  .date-badge { background:var(--bg); border:1.5px solid var(--border); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--text-muted); }
+
+  /* Pages */
+  .page { display:none; padding:30px; animation:fadeUp 0.3s ease; }
+  .page.active { display:block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Stats Grid */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--card); border-radius:16px; padding:22px; box-shadow:var(--shadow);
+    border:1px solid var(--border); transition:all 0.2s; position:relative; overflow:hidden;
+  }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+  .stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .stat-card.blue::after { background:linear-gradient(90deg,var(--primary),#64b5f6); }
+  .stat-card.green::after { background:linear-gradient(90deg,var(--success),#69f0ae); }
+  .stat-card.orange::after { background:linear-gradient(90deg,var(--warning),#ffca28); }
+  .stat-card.red::after { background:linear-gradient(90deg,var(--danger),#ff8a80); }
+  .stat-card.purple::after { background:linear-gradient(90deg,#9c27b0,#e040fb); }
+  .stat-card.teal::after { background:linear-gradient(90deg,var(--info),#26c6da); }
+  .stat-icon { font-size:32px; margin-bottom:12px; }
+  .stat-val { font-size:32px; font-weight:700; line-height:1; }
+  .stat-label { font-size:13px; color:var(--text-muted); margin-top:4px; font-weight:500; }
+  .stat-change { font-size:12px; margin-top:8px; font-weight:600; }
+  .stat-change.up { color:var(--success); }
+  .stat-change.down { color:var(--danger); }
+
+  /* Cards */
+  .card { background:var(--card); border-radius:16px; box-shadow:var(--shadow); border:1px solid var(--border); margin-bottom:24px; }
+  .card-header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .card-header h3 { font-size:16px; font-weight:700; }
+  .card-body { padding:20px 24px; }
+
+  /* Tables */
+  .table { width:100%; border-collapse:collapse; }
+  .table th { padding:12px 16px; font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; border-bottom:2px solid var(--border); text-align:left; background:#fafbff; }
+  .table td { padding:13px 16px; font-size:14px; border-bottom:1px solid var(--border); }
+  .table tr:last-child td { border-bottom:none; }
+  .table tr:hover td { background:rgba(26,107,255,0.03); }
+  .table-wrap { overflow-x:auto; }
+
+  /* Badges */
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; }
+  .badge-success { background:#e8faf3; color:#00a864; }
+  .badge-success::before { background:var(--success); }
+  .badge-warning { background:#fff8e6; color:#c47d00; }
+  .badge-warning::before { background:var(--warning); }
+  .badge-danger { background:#fff0f0; color:#d32f2f; }
+  .badge-danger::before { background:var(--danger); }
+  .badge-info { background:#e3f8ff; color:#0277bd; }
+  .badge-info::before { background:var(--info); }
+  .badge-primary { background:#e8f0ff; color:#1a6bff; }
+  .badge-primary::before { background:var(--primary); }
+  .badge-neutral { background:#f0f4f8; color:var(--text-muted); }
+  .badge-neutral::before { background:#bcc4d0; }
+
+  /* Buttons */
+  .btn { padding:9px 18px; border-radius:10px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; transition:all 0.2s; display:inline-flex; align-items:center; gap:7px; }
+  .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; box-shadow:0 4px 14px rgba(26,107,255,0.3); }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,107,255,0.4); }
+  .btn-success { background:linear-gradient(135deg,var(--success),#00a864); color:#fff; }
+  .btn-danger { background:linear-gradient(135deg,var(--danger),#c0392b); color:#fff; }
+  .btn-warning { background:linear-gradient(135deg,var(--warning),#e67e00); color:#fff; }
+  .btn-outline { background:transparent; border:2px solid var(--border); color:var(--text-muted); }
+  .btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+  .btn-sm { padding:6px 12px; font-size:12px; border-radius:8px; }
+
+  /* Forms */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .form-field { display:flex; flex-direction:column; gap:6px; }
+  .form-field label { font-size:13px; font-weight:600; color:var(--text); }
+  .form-field input, .form-field select, .form-field textarea {
+    padding:11px 14px; border:2px solid var(--border); border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text); background:#fafbff; outline:none; transition:all 0.2s;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--primary); background:#fff; box-shadow:0 0 0 3px rgba(26,107,255,0.1); }
+  .form-field textarea { resize:vertical; min-height:90px; }
+
+  /* Modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(10,22,40,0.6); z-index:1000; display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .modal-overlay.show { display:flex; }
+  .modal { background:#fff; border-radius:20px; width:min(92vw,640px); max-height:90vh; overflow-y:auto; box-shadow:0 40px 100px rgba(0,0,0,0.3); animation:modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity:0; transform:scale(0.95) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .modal-header { padding:24px 28px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .modal-header h3 { font-size:18px; font-weight:700; }
+  .modal-close { width:32px; height:32px; border-radius:8px; background:var(--bg); border:none; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); transition:all 0.2s; }
+  .modal-close:hover { background:var(--danger); color:#fff; }
+  .modal-body { padding:24px 28px; }
+  .modal-footer { padding:16px 28px; border-top:1px solid var(--border); display:flex; gap:12px; justify-content:flex-end; }
+
+  /* Charts (CSS-based) */
+  .chart-bar-wrap { display:flex; align-items:flex-end; gap:8px; height:120px; }
+  .chart-bar { flex:1; border-radius:6px 6px 0 0; transition:all 0.3s; cursor:pointer; position:relative; }
+  .chart-bar:hover { opacity:0.85; }
+  .chart-bar-label { font-size:10px; color:var(--text-muted); text-align:center; margin-top:4px; }
+  .donut-wrap { display:flex; align-items:center; gap:24px; }
+  .donut { width:110px; height:110px; border-radius:50%; flex-shrink:0; position:relative; }
+  .donut-legend { flex:1; }
+  .donut-item { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; }
+  .donut-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* Progress */
+  .progress { height:8px; background:var(--border); border-radius:20px; overflow:hidden; }
+  .progress-bar { height:100%; border-radius:20px; transition:width 1s ease; }
+
+  /* Mini Calendar */
+  .mini-cal table { width:100%; }
+  .mini-cal th { font-size:11px; color:var(--text-muted); font-weight:700; text-align:center; padding:4px; }
+  .mini-cal td { font-size:12px; text-align:center; padding:5px; border-radius:6px; cursor:pointer; }
+  .mini-cal td:hover { background:var(--bg); }
+  .mini-cal td.today { background:var(--primary); color:#fff; font-weight:700; border-radius:6px; }
+  .mini-cal td.has-appt { position:relative; }
+  .mini-cal td.has-appt::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:var(--success); }
+
+  /* Timeline */
+  .timeline { position:relative; padding-left:28px; }
+  .timeline::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:2px; background:var(--border); }
+  .timeline-item { position:relative; margin-bottom:20px; }
+  .timeline-dot { position:absolute; left:-23px; top:4px; width:12px; height:12px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px var(--border); }
+  .timeline-time { font-size:11px; color:var(--text-muted); margin-bottom:3px; font-weight:600; }
+  .timeline-title { font-size:13px; font-weight:600; }
+  .timeline-sub { font-size:12px; color:var(--text-muted); }
+
+  /* Dashboard Widgets */
+  .widget-grid { display:grid; grid-template-columns:2fr 1fr; gap:24px; margin-bottom:24px; }
+  .widget-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-bottom:24px; }
+
+  /* Patient Photo */
+  .patient-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:700; flex-shrink:0; }
+
+  /* Alert */
+  .alert { padding:14px 18px; border-radius:12px; font-size:14px; margin-bottom:16px; display:flex; align-items:flex-start; gap:10px; }
+  .alert-info { background:#e3f8ff; border:1px solid #b3e5fc; color:#01579b; }
+  .alert-warning { background:#fff8e6; border:1px solid #ffe082; color:#e65100; }
+  .alert-danger { background:#fff0f0; border:1px solid #ffcdd2; color:#b71c1c; }
+  .alert-success { background:#e8faf3; border:1px solid #b2dfdb; color:#1b5e20; }
+
+  /* Responsive tweaks */
+  @media(max-width:1200px) { .stats-grid { grid-template-columns:repeat(2,1fr); } .widget-grid { grid-template-columns:1fr; } }
+  @media(max-width:900px) { .sidebar { width:70px; } .sidebar .nav-item span, .sidebar-logo span, .sidebar-logo small, .user-info, .nav-section { display:none; } .main-content { margin-left:70px; } }
+
+  /* Pill tabs */
+  .tab-pills { display:flex; gap:6px; background:var(--bg); border-radius:12px; padding:4px; margin-bottom:24px; border:1px solid var(--border); width:fit-content; }
+  .tab-pill { padding:8px 18px; border-radius:9px; border:none; cursor:pointer; font-size:13px; font-weight:600; font-family:'DM Sans',sans-serif; color:var(--text-muted); background:transparent; transition:all 0.2s; }
+  .tab-pill.active { background:#fff; color:var(--primary); box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+
+  /* Vitals */
+  .vital-row { display:flex; gap:16px; flex-wrap:wrap; }
+  .vital-card { background:var(--bg); border-radius:12px; padding:14px 18px; flex:1; min-width:130px; border:1px solid var(--border); }
+  .vital-card .val { font-size:24px; font-weight:700; margin-top:4px; }
+  .vital-card .unit { font-size:11px; color:var(--text-muted); }
+
+  /* Inventory */
+  .stock-bar-wrap { display:flex; align-items:center; gap:10px; }
+  .stock-bar-wrap .progress { flex:1; }
+  .stock-val { font-size:12px; font-weight:700; min-width:40px; text-align:right; }
+
+  /* Financial */
+  .fin-big { font-size:38px; font-weight:700; }
+  .fin-label { font-size:14px; color:var(--text-muted); }
+  .fin-trend { font-size:13px; font-weight:600; }
+  .fin-trend.up::before { content:'▲ '; }
+  .fin-trend.down::before { content:'▼ '; }
+
+  .section-title { font-size:22px; font-weight:700; margin-bottom:6px; }
+  .section-sub { font-size:14px; color:var(--text-muted); margin-bottom:24px; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+  .breadcrumb { font-size:13px; color:var(--text-muted); margin-bottom:20px; }
+  .breadcrumb span { color:var(--text); font-weight:600; }
+
+  /* Notification Panel */
+  .notif-panel { position:absolute; right:0; top:calc(100% + 10px); width:320px; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.15); border:1px solid var(--border); z-index:200; display:none; }
+  .notif-panel.show { display:block; animation:modalIn 0.2s ease; }
+  .notif-item { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; gap:10px; cursor:pointer; transition:background 0.15s; }
+  .notif-item:hover { background:var(--bg); }
+  .notif-item:last-child { border-bottom:none; }
+  .notif-icon { font-size:20px; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:var(--bg); flex-shrink:0; }
+  .notif-content p { font-size:13px; font-weight:600; margin-bottom:2px; }
+  .notif-content small { font-size:11px; color:var(--text-muted); }
+
+  .topbar-notif-wrap { position:relative; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage">
+  <div class="login-left">
+    <div class="login-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <span>MediCore</span>
+        <small style="display:block;font-size:12px;color:rgba(255,255,255,0.5);font-family:'DM Sans',sans-serif;font-weight:400">Hospital Management System</small>
+      </div>
+    </div>
+    <h1>Smart <span>Healthcare</span><br>Management</h1>
+    <p>A comprehensive platform for managing patients, staff, inventory, billing, appointments and hospital operations — all in one unified system.</p>
+    <div class="login-stats">
+      <div class="login-stat"><h3>1,200+</h3><p>Patients Managed</p></div>
+      <div class="login-stat"><h3>340+</h3><p>Medical Staff</p></div>
+      <div class="login-stat"><h3>99.9%</h3><p>System Uptime</p></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to access the HMS portal</p>
+
+      <div class="role-select" style="flex-wrap:wrap;gap:8px">
+        <div class="role-btn active" onclick="selectRole(this,'Admin')"><span class="icon">👨‍💼</span>Admin</div>
+        <div class="role-btn" onclick="selectRole(this,'Doctor')"><span class="icon">👨‍⚕️</span>Doctor</div>
+        <div class="role-btn" onclick="selectRole(this,'Nurse')"><span class="icon">👩‍⚕️</span>Nurse</div>
+        <div class="role-btn" onclick="selectRole(this,'Receptionist')"><span class="icon">🧑‍💻</span>Reception</div>
+        <div class="role-btn" onclick="selectRole(this,'Patient')"><span class="icon">🧑‍🦽</span>Patient</div>
+        <div class="role-btn" onclick="selectRole(this,'Pharmacist')"><span class="icon">💊</span>Pharmacist</div>
+      </div>
+      <div id="roleHint" style="font-size:12px;color:var(--text-muted);margin-bottom:12px;padding:8px 12px;background:#f8faff;border-radius:8px;border-left:3px solid var(--primary)">
+        💡 <strong>Admin:</strong> admin/admin123 &nbsp;|&nbsp; <strong>Doctor:</strong> doctor/doctor123 &nbsp;|&nbsp; <strong>Others:</strong> any username + 4+ char password
+      </div>
+
+      <div class="error-msg" id="loginError">❌ Invalid credentials or CAPTCHA not verified. Please try again.</div>
+
+      <div class="form-group">
+        <label>Username / Employee ID</label>
+        <div class="input-icon-wrap">
+          <span class="icon">👤</span>
+          <input type="text" class="form-control" id="loginUser" placeholder="Enter your username" value="admin">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-icon-wrap">
+          <span class="icon">🔒</span>
+          <input type="password" class="form-control" id="loginPass" placeholder="Enter your password" value="admin123">
+        </div>
+      </div>
+
+      <!-- reCAPTCHA-style widget -->
+      <div class="captcha-box" onclick="startCaptcha()" id="captchaBox">
+        <div class="captcha-left">
+          <div class="captcha-checkbox" id="captchaCheck">
+            <span class="captcha-check">✓</span>
+            <span class="captcha-spinner" id="captchaSpinner"></span>
+          </div>
+          <span class="captcha-text">I'm not a robot</span>
+        </div>
+        <div class="captcha-logo">
+          <div>🔐</div>
+          <div style="font-size:9px;line-height:1.3;">CAPTCHA<br>MediCore</div>
+        </div>
+      </div>
+      <div class="captcha-math-challenge" id="mathChallenge">
+        <span id="mathQ" style="font-size:15px;font-weight:700;"></span>
+        <span>= </span>
+        <input type="number" id="mathAns" placeholder="?">
+        <button class="btn btn-primary btn-sm" onclick="verifyCaptcha()">Verify</button>
+      </div>
+
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+
+      <div class="login-footer">
+        Forgot password? <a href="#">Reset it here</a> &nbsp;|&nbsp; <a href="#">IT Support</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appPage">
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🏥</div>
+        <div>
+          <span>MediCore</span>
+          <small>HMS v3.0</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span><span>Dashboard</span></div>
+        <div class="nav-section">Clinical</div>
+        <div class="nav-item" onclick="showPage('patients',this)"><span class="icon">🏥</span><span>Patients</span><span class="nav-badge">24</span></div>
+        <div class="nav-item" onclick="showPage('appointments',this)"><span class="icon">📅</span><span>Appointments</span></div>
+        <div class="nav-item" onclick="showPage('opd',this)"><span class="icon">🩺</span><span>OPD / IPD</span></div>
+        <div class="nav-item" onclick="showPage('emr',this)"><span class="icon">📋</span><span>Medical Records</span></div>
+        <div class="nav-item" onclick="showPage('lab',this)"><span class="icon">🔬</span><span>Laboratory</span><span class="nav-badge">7</span></div>
+        <div class="nav-item" onclick="showPage('pharmacy',this)"><span class="icon">💊</span><span>Pharmacy</span></div>
+        <div class="nav-item" onclick="showPage('radiology',this)"><span class="icon">🩻</span><span>Radiology</span></div>
+        <div class="nav-section">Operations</div>
+        <div class="nav-item" onclick="showPage('staff',this)"><span class="icon">👨‍⚕️</span><span>Staff & Doctors</span></div>
+        <div class="nav-item" onclick="showPage('ward',this)"><span class="icon">🛏️</span><span>Wards & Beds</span></div>
+        <div class="nav-item" onclick="showPage('surgery',this)"><span class="icon">🔪</span><span>Surgery / OT</span></div>
+        <div class="nav-item" onclick="showPage('ambulance',this)"><span class="icon">🚑</span><span>Ambulance</span></div>
+        <div class="nav-section">Finance</div>
+        <div class="nav-item" onclick="showPage('billing',this)"><span class="icon">💳</span><span>Billing</span></div>
+        <div class="nav-item" onclick="showPage('insurance',this)"><span class="icon">🛡️</span><span>Insurance</span></div>
+        <div class="nav-item" onclick="showPage('inventory',this)"><span class="icon">📦</span><span>Inventory</span></div>
+        <div class="nav-section">Admin</div>
+        <div class="nav-item" onclick="showPage('hrm',this)"><span class="icon">👥</span><span>HRM / Payroll</span></div>
+        <div class="nav-item" onclick="showPage('reports',this)"><span class="icon">📈</span><span>Reports</span></div>
+        <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span><span>Settings</span></div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar" id="sidebarAvatar">AD</div>
+          <div class="user-info">
+            <span id="sidebarName">Dr. Admin</span>
+            <small id="sidebarRole">Administrator</small>
+          </div>
+          <button class="logout-btn" onclick="doLogout()" title="Logout">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-right">
+          <div class="search-bar">
+            <span style="color:var(--text-muted)">🔍</span>
+            <input type="text" placeholder="Search patients, doctors...">
+          </div>
+          <div class="date-badge" id="currentDate"></div>
+          <div class="topbar-notif-wrap">
+            <button class="topbar-btn" onclick="toggleNotif()" id="notifBtn">🔔<span class="notif-dot"></span></button>
+            <div class="notif-panel" id="notifPanel">
+              <div style="padding:14px 16px;font-weight:700;font-size:14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+                Notifications <span style="font-size:12px;color:var(--primary);font-weight:600;cursor:pointer">Mark all read</span>
+              </div>
+              <div class="notif-item"><div class="notif-icon">🚨</div><div class="notif-content"><p>ICU Alert: Patient #1042</p><small>Oxygen levels critical — 2 min ago</small></div></div>
+              <div class="notif-item"><div class="notif-icon">🧪</div><div class="notif-content"><p>Lab Results Ready</p><small>7 pending reports — 15 min ago</small></div></div>
+              <div class="notif-item"><div class="notif-icon">💊</div><div class="notif-content"><p>Low Stock: Paracetamol</p><small>Only 20 units remaining — 1 hr ago</small></div></div>
+              <div class="notif-item"><div class="notif-icon">📅</div><div class="notif-content"><p>10 appointments today</p><small>First at 9:00 AM — Dr. Shah</small></div></div>
+              <div class="notif-item"><div class="notif-icon">💰</div><div class="notif-content"><p>Invoice #INV-4521 paid</p><small>₹45,000 received — 2 hrs ago</small></div></div>
+            </div>
+          </div>
+          <button class="topbar-btn">⚙️</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="breadcrumb">🏠 Home / <span>Dashboard</span></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="stat-icon">🏥</div><div class="stat-val">1,248</div><div class="stat-label">Total Patients</div><div class="stat-change up">↑ 12% this month</div></div>
+          <div class="stat-card green"><div class="stat-icon">📅</div><div class="stat-val">47</div><div class="stat-label">Today's Appointments</div><div class="stat-change up">↑ 5 more than yesterday</div></div>
+          <div class="stat-card orange"><div class="stat-icon">🛏️</div><div class="stat-val">82%</div><div class="stat-label">Bed Occupancy</div><div class="stat-change down">↓ 3% from last week</div></div>
+          <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-val">8</div><div class="stat-label">Critical Patients</div><div class="stat-change down">↑ 2 since yesterday</div></div>
+          <div class="stat-card purple"><div class="stat-icon">👨‍⚕️</div><div class="stat-val">124</div><div class="stat-label">Doctors on Duty</div><div class="stat-change up">↑ 8 on-call</div></div>
+          <div class="stat-card teal"><div class="stat-icon">💰</div><div class="stat-val">₹4.2L</div><div class="stat-label">Revenue Today</div><div class="stat-change up">↑ 18% vs avg</div></div>
+          <div class="stat-card blue"><div class="stat-icon">🔬</div><div class="stat-val">135</div><div class="stat-label">Lab Tests Today</div><div class="stat-change up">↑ 22 pending</div></div>
+          <div class="stat-card green"><div class="stat-icon">🚑</div><div class="stat-val">6</div><div class="stat-label">Ambulances Active</div><div class="stat-change">2 en route</div></div>
+        </div>
+
+        <div class="widget-grid">
+          <div class="card">
+            <div class="card-header"><h3>📊 Monthly Patient Admissions</h3><button class="btn btn-outline btn-sm">Export</button></div>
+            <div class="card-body">
+              <div class="chart-bar-wrap">
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:65px;" title="Jan: 65"></div><div class="chart-bar-label">Jan</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:80px;" title="Feb: 80"></div><div class="chart-bar-label">Feb</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:55px;"></div><div class="chart-bar-label">Mar</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:90px;"></div><div class="chart-bar-label">Apr</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:70px;"></div><div class="chart-bar-label">May</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:105px;"></div><div class="chart-bar-label">Jun</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#00c97b,#69f0ae);height:95px;"></div><div class="chart-bar-label">Jul</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#00c97b,#69f0ae);height:115px;"></div><div class="chart-bar-label">Aug</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#00c97b,#69f0ae);height:100px;"></div><div class="chart-bar-label">Sep</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:88px;"></div><div class="chart-bar-label">Oct</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#1a6bff,#64b5f6);height:78px;"></div><div class="chart-bar-label">Nov</div></div>
+                <div><div class="chart-bar" style="background:linear-gradient(180deg,#f5a623,#ffca28);height:120px;"></div><div class="chart-bar-label">Dec</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🏥 Department Load</h3></div>
+            <div class="card-body">
+              <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Cardiology</span><strong>87%</strong></div><div class="progress"><div class="progress-bar" style="width:87%;background:var(--danger)"></div></div></div>
+              <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Orthopedics</span><strong>74%</strong></div><div class="progress"><div class="progress-bar" style="width:74%;background:var(--warning)"></div></div></div>
+              <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Neurology</span><strong>61%</strong></div><div class="progress"><div class="progress-bar" style="width:61%;background:var(--primary)"></div></div></div>
+              <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Pediatrics</span><strong>52%</strong></div><div class="progress"><div class="progress-bar" style="width:52%;background:var(--success)"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Emergency</span><strong>95%</strong></div><div class="progress"><div class="progress-bar" style="width:95%;background:var(--danger)"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="widget-grid-3">
+          <div class="card">
+            <div class="card-header"><h3>📋 Recent Admissions</h3></div>
+            <div class="card-body" style="padding:0">
+              <table class="table">
+                <thead><tr><th>Patient</th><th>Ward</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar">RK</div><div><strong style="font-size:13px">Raj Kumar</strong><br><small style="color:var(--text-muted)">P-10241</small></div></div></td><td>ICU</td><td><span class="badge badge-danger">Critical</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">SP</div><div><strong style="font-size:13px">Sunita Patel</strong><br><small style="color:var(--text-muted)">P-10242</small></div></div></td><td>General</td><td><span class="badge badge-success">Stable</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">AM</div><div><strong style="font-size:13px">Arjun Mehta</strong><br><small style="color:var(--text-muted)">P-10243</small></div></div></td><td>Surgery</td><td><span class="badge badge-warning">Post-Op</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">PD</div><div><strong style="font-size:13px">Priya Desai</strong><br><small style="color:var(--text-muted)">P-10244</small></div></div></td><td>Maternity</td><td><span class="badge badge-info">Observation</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>⏰ Today's Schedule</h3></div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--primary)"></div><div class="timeline-time">09:00 AM</div><div class="timeline-title">Dr. Shah — OPD Cardiology</div><div class="timeline-sub">12 patients scheduled</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--success)"></div><div class="timeline-time">10:30 AM</div><div class="timeline-title">Surgery — OT Room 2</div><div class="timeline-sub">Knee Replacement (Arjun Mehta)</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--warning)"></div><div class="timeline-time">02:00 PM</div><div class="timeline-title">Dr. Kapoor — Ward Rounds</div><div class="timeline-sub">ICU + General Ward</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--danger)"></div><div class="timeline-time">04:00 PM</div><div class="timeline-title">Emergency Drill</div><div class="timeline-sub">All staff — Assembly Hall</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>💊 Stock Alerts</h3></div>
+            <div class="card-body">
+              <div class="alert alert-danger" style="margin-bottom:12px">🚨 <strong>Paracetamol IV</strong> — Only 20 units left</div>
+              <div class="alert alert-warning">⚠️ <strong>Surgical Gloves (L)</strong> — Reorder needed</div>
+              <div style="margin-top:16px">
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px">Top Consumed Today</div>
+                <div class="stock-bar-wrap" style="margin-bottom:8px"><span style="font-size:12px;width:110px">Amoxicillin</span><div class="progress" style="flex:1;height:7px"><div class="progress-bar" style="width:78%;background:var(--primary)"></div></div><span class="stock-val" style="color:var(--primary)">78%</span></div>
+                <div class="stock-bar-wrap" style="margin-bottom:8px"><span style="font-size:12px;width:110px">Saline 0.9%</span><div class="progress" style="flex:1;height:7px"><div class="progress-bar" style="width:55%;background:var(--success)"></div></div><span class="stock-val" style="color:var(--success)">55%</span></div>
+                <div class="stock-bar-wrap"><span style="font-size:12px;width:110px">Insulin</span><div class="progress" style="flex:1;height:7px"><div class="progress-bar" style="width:22%;background:var(--danger)"></div></div><span class="stock-val" style="color:var(--danger)">22%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENTS -->
+      <div class="page" id="page-patients">
+        <div class="breadcrumb">🏠 Home / <span>Patients</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Patient Management</div><div class="section-sub">Manage patient registrations, records, and history</div></div>
+          <button class="btn btn-primary" onclick="openModal('addPatient')">➕ Register Patient</button>
+        </div>
+        <div class="tab-pills">
+          <button class="tab-pill active">All Patients</button>
+          <button class="tab-pill">OPD</button>
+          <button class="tab-pill">IPD</button>
+          <button class="tab-pill">Discharged</button>
+          <button class="tab-pill">Emergency</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Patient Registry</h3>
+            <div style="display:flex;gap:10px">
+              <div class="search-bar" style="width:200px"><span>🔍</span><input type="text" placeholder="Search..."></div>
+              <button class="btn btn-outline btn-sm">🔽 Filter</button>
+              <button class="btn btn-outline btn-sm">📥 Export</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Patient ID</th><th>Name</th><th>Department</th><th>Doctor</th><th>Admission</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="patientTableBody"></tbody>
+            </table>
+          </div>
+          <div style="padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)">
+            <span style="font-size:13px;color:var(--text-muted)">Showing 1–5 of 1,248 patients</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm">← Prev</button>
+              <button class="btn btn-primary btn-sm">1</button>
+              <button class="btn btn-outline btn-sm">2</button>
+              <button class="btn btn-outline btn-sm">3</button>
+              <button class="btn btn-outline btn-sm">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS -->
+      <div class="page" id="page-appointments">
+        <div class="breadcrumb">🏠 Home / <span>Appointments</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Appointment Management</div><div class="section-sub">Schedule, reschedule and manage patient appointments</div></div>
+          <button class="btn btn-primary" onclick="openModal('addAppt')">➕ New Appointment</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:24px">
+          <div class="card">
+            <div class="card-header"><h3>📅 Today's Appointments</h3><span class="badge badge-primary">47 total</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>09:00</strong></td><td>Raj Kumar</td><td>Dr. Shah</td><td>Follow-up</td><td><span class="badge badge-success">Completed</span></td><td><button class="btn btn-outline btn-sm">Notes</button></td></tr>
+                  <tr><td><strong>09:30</strong></td><td>Sunita Patel</td><td>Dr. Mehta</td><td>Consultation</td><td><span class="badge badge-primary">In Progress</span></td><td><button class="btn btn-primary btn-sm">Start</button></td></tr>
+                  <tr><td><strong>10:00</strong></td><td>Arjun Mehta</td><td>Dr. Kapoor</td><td>Post-Op</td><td><span class="badge badge-warning">Waiting</span></td><td><button class="btn btn-success btn-sm">Call</button></td></tr>
+                  <tr><td><strong>10:30</strong></td><td>Priya Desai</td><td>Dr. Sharma</td><td>Checkup</td><td><span class="badge badge-neutral">Scheduled</span></td><td><button class="btn btn-outline btn-sm">Reschedule</button></td></tr>
+                  <tr><td><strong>11:00</strong></td><td>Vikram Rao</td><td>Dr. Joshi</td><td>MRI Review</td><td><span class="badge badge-neutral">Scheduled</span></td><td><button class="btn btn-outline btn-sm">Reschedule</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📆 Mini Calendar — March 2026</h3></div>
+            <div class="card-body">
+              <div class="mini-cal">
+                <table>
+                  <thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+                  <tbody>
+                    <tr><td></td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+                    <tr><td>8</td><td class="today">9</td><td class="has-appt">10</td><td class="has-appt">11</td><td class="has-appt">12</td><td class="has-appt">13</td><td>14</td></tr>
+                    <tr><td>15</td><td>16</td><td class="has-appt">17</td><td>18</td><td class="has-appt">19</td><td>20</td><td>21</td></tr>
+                    <tr><td>22</td><td>23</td><td>24</td><td class="has-appt">25</td><td>26</td><td>27</td><td>28</td></tr>
+                    <tr><td>29</td><td>30</td><td>31</td><td></td><td></td><td></td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px">Doctor Availability Today</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <span class="badge badge-success">Dr. Shah — Available</span>
+                  <span class="badge badge-danger">Dr. Kapoor — In Surgery</span>
+                  <span class="badge badge-warning">Dr. Mehta — On Leave</span>
+                  <span class="badge badge-success">Dr. Sharma — Available</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPD / IPD -->
+      <div class="page" id="page-opd">
+        <div class="breadcrumb">🏠 Home / <span>OPD / IPD</span></div>
+        <div class="section-title">OPD & IPD Management</div>
+        <div class="section-sub">Outpatient and inpatient department tracking</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">🩺</div><div class="stat-val">186</div><div class="stat-label">OPD Today</div></div>
+          <div class="stat-card orange"><div class="stat-icon">🛏️</div><div class="stat-val">234</div><div class="stat-label">IPD Patients</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">12</div><div class="stat-label">Discharges Today</div></div>
+          <div class="stat-card red"><div class="stat-icon">🚨</div><div class="stat-val">8</div><div class="stat-label">Emergency Admissions</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><h3>🩺 OPD Queue</h3><span class="badge badge-warning">Avg wait: 18 min</span></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Patient</th><th>Dept</th><th>Token</th><th>Wait</th></tr></thead><tbody>
+              <tr><td>1</td><td>Ramesh Iyer</td><td>General</td><td><strong style="color:var(--primary)">T-001</strong></td><td><span class="badge badge-success">Now</span></td></tr>
+              <tr><td>2</td><td>Kavya Nair</td><td>ENT</td><td><strong style="color:var(--primary)">T-002</strong></td><td>5 min</td></tr>
+              <tr><td>3</td><td>Sanjay Gupta</td><td>Derma</td><td><strong style="color:var(--primary)">T-003</strong></td><td>12 min</td></tr>
+              <tr><td>4</td><td>Leela Verma</td><td>Cardiology</td><td><strong style="color:var(--primary)">T-004</strong></td><td>25 min</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="card"><div class="card-header"><h3>🛏️ IPD Ward Summary</h3></div>
+            <div class="card-body">
+              <table class="table"><thead><tr><th>Ward</th><th>Total</th><th>Occupied</th><th>Available</th><th>Occupancy</th></tr></thead><tbody>
+                <tr><td>General Ward</td><td>50</td><td>42</td><td>8</td><td><div class="progress"><div class="progress-bar" style="width:84%;background:var(--warning)"></div></div></td></tr>
+                <tr><td>ICU</td><td>20</td><td>18</td><td>2</td><td><div class="progress"><div class="progress-bar" style="width:90%;background:var(--danger)"></div></div></td></tr>
+                <tr><td>Maternity</td><td>30</td><td>19</td><td>11</td><td><div class="progress"><div class="progress-bar" style="width:63%;background:var(--success)"></div></div></td></tr>
+                <tr><td>Pediatrics</td><td>25</td><td>14</td><td>11</td><td><div class="progress"><div class="progress-bar" style="width:56%;background:var(--primary)"></div></div></td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDICAL RECORDS / EMR -->
+      <div class="page" id="page-emr">
+        <div class="breadcrumb">🏠 Home / <span>Medical Records</span></div>
+        <div class="section-title">Electronic Medical Records</div>
+        <div class="section-sub">Digital patient health records and history</div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-body" style="padding:20px">
+            <div class="form-grid-3">
+              <div class="form-field"><label>Search Patient</label><input type="text" placeholder="Name or Patient ID"></div>
+              <div class="form-field"><label>Date Range</label><input type="date"></div>
+              <div class="form-field"><label>Department</label><select><option>All Departments</option><option>Cardiology</option><option>General</option><option>Neurology</option></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>📋 Patient: Raj Kumar (P-10241)</h3><button class="btn btn-primary btn-sm">Print Records</button></div>
+            <div class="card-body">
+              <div style="margin-bottom:16px"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Diagnosis</div><div style="font-weight:600">Acute Myocardial Infarction</div></div>
+              <div style="margin-bottom:16px"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Allergies</div><div class="badge badge-danger">Penicillin</div> <div class="badge badge-warning" style="margin-left:6px">Sulfa drugs</div></div>
+              <div style="margin-bottom:16px"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Current Medications</div>
+                <div style="font-size:13px;line-height:2">• Aspirin 75mg — Once daily<br>• Metoprolol 25mg — Twice daily<br>• Atorvastatin 40mg — Night</div>
+              </div>
+              <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Vitals</div>
+                <div class="vital-row">
+                  <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">BP</div><div class="val" style="color:var(--danger)">140/90</div><div class="unit">mmHg</div></div>
+                  <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">HR</div><div class="val" style="color:var(--warning)">92</div><div class="unit">bpm</div></div>
+                  <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">SpO₂</div><div class="val" style="color:var(--success)">97%</div><div class="unit"></div></div>
+                  <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">Temp</div><div class="val">98.6</div><div class="unit">°F</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📝 Visit History</h3></div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--danger)"></div><div class="timeline-time">14 Mar 2026 — Emergency</div><div class="timeline-title">Admitted — Chest Pain</div><div class="timeline-sub">Dr. Shah | Cardiology</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--primary)"></div><div class="timeline-time">01 Feb 2026</div><div class="timeline-title">Follow-up Consultation</div><div class="timeline-sub">Hypertension management</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--success)"></div><div class="timeline-time">15 Dec 2025</div><div class="timeline-title">ECG + Stress Test</div><div class="timeline-sub">Results — Minor anomaly found</div></div>
+                <div class="timeline-item"><div class="timeline-dot" style="background:var(--warning)"></div><div class="timeline-time">10 Sep 2025</div><div class="timeline-title">First OPD Visit</div><div class="timeline-sub">BP monitoring, Lifestyle advice</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LABORATORY -->
+      <div class="page" id="page-lab">
+        <div class="breadcrumb">🏠 Home / <span>Laboratory</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Laboratory Management</div><div class="section-sub">Test requests, results, and reports</div></div>
+          <button class="btn btn-primary" onclick="openModal('addTest')">➕ Request Test</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px">
+          <div class="stat-card blue"><div class="stat-icon">🔬</div><div class="stat-val">135</div><div class="stat-label">Tests Today</div></div>
+          <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-val">22</div><div class="stat-label">Pending</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">106</div><div class="stat-label">Completed</div></div>
+          <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-val">7</div><div class="stat-label">Critical Values</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🔬 Test Requests</h3></div>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Lab ID</th><th>Patient</th><th>Test Type</th><th>Ordered By</th><th>Priority</th><th>Status</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>L-4521</td><td>Raj Kumar</td><td>Complete Blood Count</td><td>Dr. Shah</td><td><span class="badge badge-danger">STAT</span></td><td><span class="badge badge-success">Ready</span></td><td><button class="btn btn-primary btn-sm" onclick="openModal('labResult')">View</button></td></tr>
+              <tr><td>L-4522</td><td>Sunita Patel</td><td>Lipid Profile</td><td>Dr. Mehta</td><td><span class="badge badge-warning">Urgent</span></td><td><span class="badge badge-warning">In Progress</span></td><td>—</td></tr>
+              <tr><td>L-4523</td><td>Arjun Mehta</td><td>HbA1c</td><td>Dr. Kapoor</td><td><span class="badge badge-neutral">Routine</span></td><td><span class="badge badge-neutral">Pending</span></td><td>—</td></tr>
+              <tr><td>L-4524</td><td>Priya Desai</td><td>Urine Culture</td><td>Dr. Sharma</td><td><span class="badge badge-neutral">Routine</span></td><td><span class="badge badge-success">Ready</span></td><td><button class="btn btn-primary btn-sm" onclick="openModal('labResult')">View</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- PHARMACY -->
+      <div class="page" id="page-pharmacy">
+        <div class="breadcrumb">🏠 Home / <span>Pharmacy</span></div>
+        <div class="section-title">Pharmacy Management</div>
+        <div class="section-sub">Dispensing, prescriptions, and drug inventory</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>💊 Pending Prescriptions</h3><span class="badge badge-warning">14 pending</span></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Rx#</th><th>Patient</th><th>Doctor</th><th>Drugs</th><th>Status</th><th>Action</th></tr></thead><tbody>
+              <tr><td>Rx-8821</td><td>Raj Kumar</td><td>Dr. Shah</td><td>3 items</td><td><span class="badge badge-warning">Pending</span></td><td><button class="btn btn-success btn-sm" onclick="dispensePrescription(this,'Rx-8821','Raj Kumar',3)">Dispense</button></td></tr>
+              <tr><td>Rx-8822</td><td>Sunita Patel</td><td>Dr. Mehta</td><td>2 items</td><td><span class="badge badge-success">Dispensed</span></td><td><button class="btn btn-outline btn-sm">Print</button></td></tr>
+              <tr><td>Rx-8823</td><td>Vikram Rao</td><td>Dr. Joshi</td><td>5 items</td><td><span class="badge badge-warning">Pending</span></td><td><button class="btn btn-success btn-sm" onclick="dispensePrescription(this,'Rx-8823','Vikram Rao',5)">Dispense</button></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📦 Drug Inventory</h3><button class="btn btn-primary btn-sm">+ Restock</button></div>
+            <div class="card-body">
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span>Paracetamol 500mg</span><strong style="color:var(--danger)">Low — 20 units</strong></div><div class="progress"><div class="progress-bar" style="width:8%;background:var(--danger)"></div></div></div>
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span>Amoxicillin 250mg</span><strong>450 units</strong></div><div class="progress"><div class="progress-bar" style="width:70%;background:var(--success)"></div></div></div>
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span>Metformin 500mg</span><strong>210 units</strong></div><div class="progress"><div class="progress-bar" style="width:42%;background:var(--warning)"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span>Insulin Glargine</span><strong style="color:var(--danger)">35 units</strong></div><div class="progress"><div class="progress-bar" style="width:12%;background:var(--danger)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RADIOLOGY -->
+      <div class="page" id="page-radiology">
+        <div class="breadcrumb">🏠 Home / <span>Radiology</span></div>
+        <div class="section-title">Radiology & Imaging</div>
+        <div class="section-sub">X-Ray, MRI, CT scan, Ultrasound management</div>
+        <div class="card">
+          <div class="card-header"><h3>🩻 Imaging Requests</h3><button class="btn btn-primary btn-sm">+ New Request</button></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Req ID</th><th>Patient</th><th>Modality</th><th>Body Part</th><th>Doctor</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            <tr><td>IM-2201</td><td>Raj Kumar</td><td>ECG</td><td>Heart</td><td>Dr. Shah</td><td><span class="badge badge-danger">STAT</span></td><td><span class="badge badge-success">Done</span></td><td><button class="btn btn-primary btn-sm">View</button></td></tr>
+            <tr><td>IM-2202</td><td>Arjun Mehta</td><td>X-Ray</td><td>Knee (R)</td><td>Dr. Kapoor</td><td><span class="badge badge-warning">Urgent</span></td><td><span class="badge badge-primary">In Progress</span></td><td>—</td></tr>
+            <tr><td>IM-2203</td><td>Vikram Rao</td><td>MRI</td><td>Brain</td><td>Dr. Joshi</td><td><span class="badge badge-neutral">Routine</span></td><td><span class="badge badge-neutral">Scheduled</span></td><td>—</td></tr>
+            <tr><td>IM-2204</td><td>Priya Desai</td><td>Ultrasound</td><td>Abdomen</td><td>Dr. Sharma</td><td><span class="badge badge-warning">Urgent</span></td><td><span class="badge badge-success">Done</span></td><td><button class="btn btn-primary btn-sm">View</button></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="page" id="page-staff">
+        <div class="breadcrumb">🏠 Home / <span>Staff & Doctors</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Staff Management</div><div class="section-sub">Doctors, nurses, and support staff registry</div></div>
+          <button class="btn btn-primary" onclick="openModal('addStaff')">➕ Add Staff</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">👨‍⚕️</div><div class="stat-val">124</div><div class="stat-label">Doctors</div></div>
+          <div class="stat-card green"><div class="stat-icon">👩‍⚕️</div><div class="stat-val">210</div><div class="stat-label">Nurses</div></div>
+          <div class="stat-card orange"><div class="stat-icon">👥</div><div class="stat-val">85</div><div class="stat-label">Support Staff</div></div>
+          <div class="stat-card red"><div class="stat-icon">🚨</div><div class="stat-val">12</div><div class="stat-label">On Emergency Duty</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Doctor Directory</h3></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Department</th><th>Shift</th><th>Status</th><th>Contact</th></tr></thead><tbody>
+            <tr><td>D-001</td><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar">RS</div><strong>Dr. Rajan Shah</strong></div></td><td>Cardiologist</td><td>Cardiology</td><td>Morning</td><td><span class="badge badge-success">On Duty</span></td><td>Ext. 201</td></tr>
+            <tr><td>D-002</td><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">AM</div><strong>Dr. Anita Mehta</strong></div></td><td>Gynecologist</td><td>Maternity</td><td>Morning</td><td><span class="badge badge-success">On Duty</span></td><td>Ext. 305</td></tr>
+            <tr><td>D-003</td><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">VK</div><strong>Dr. Vijay Kapoor</strong></div></td><td>Orthopedic Surgeon</td><td>Orthopedics</td><td>Morning</td><td><span class="badge badge-danger">In Surgery</span></td><td>Ext. 410</td></tr>
+            <tr><td>D-004</td><td><div style="display:flex;align-items:center;gap:8px"><div class="patient-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">PJ</div><strong>Dr. Pradeep Joshi</strong></div></td><td>Neurologist</td><td>Neurology</td><td>Evening</td><td><span class="badge badge-warning">Leave</span></td><td>Ext. 502</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- WARD / BED -->
+      <div class="page" id="page-ward">
+        <div class="breadcrumb">🏠 Home / <span>Wards & Beds</span></div>
+        <div class="section-title">Ward & Bed Management</div>
+        <div class="section-sub">Real-time bed availability and allocation</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">🏨</div><div class="stat-val">200</div><div class="stat-label">Total Beds</div></div>
+          <div class="stat-card red"><div class="stat-icon">🛏️</div><div class="stat-val">164</div><div class="stat-label">Occupied</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">36</div><div class="stat-label">Available</div></div>
+          <div class="stat-card orange"><div class="stat-icon">🔧</div><div class="stat-val">4</div><div class="stat-label">Maintenance</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🛏️ Bed Status — General Ward A</h3><button class="btn btn-primary btn-sm">Allocate Bed</button></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:8px">
+              <!-- Beds visualized -->
+              <script>
+                const bedData = [];
+                for(let i=1;i<=30;i++){
+                  const r=Math.random();
+                  bedData.push(r<0.75?'occupied':r<0.85?'reserved':'available');
+                }
+              </script>
+              <div style="text-align:center;background:#ffe8e8;border:2px solid #ffcdd2;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-01<br><span style="color:var(--danger);font-weight:600">Occ</span></div>
+              <div style="text-align:center;background:#ffe8e8;border:2px solid #ffcdd2;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-02<br><span style="color:var(--danger);font-weight:600">Occ</span></div>
+              <div style="text-align:center;background:#e8faf3;border:2px solid #b2dfdb;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-03<br><span style="color:var(--success);font-weight:600">Free</span></div>
+              <div style="text-align:center;background:#ffe8e8;border:2px solid #ffcdd2;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-04<br><span style="color:var(--danger);font-weight:600">Occ</span></div>
+              <div style="text-align:center;background:#fff8e6;border:2px solid #ffe082;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-05<br><span style="color:var(--warning);font-weight:600">Rsv</span></div>
+              <div style="text-align:center;background:#ffe8e8;border:2px solid #ffcdd2;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-06<br><span style="color:var(--danger);font-weight:600">Occ</span></div>
+              <div style="text-align:center;background:#e8faf3;border:2px solid #b2dfdb;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-07<br><span style="color:var(--success);font-weight:600">Free</span></div>
+              <div style="text-align:center;background:#e8faf3;border:2px solid #b2dfdb;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-08<br><span style="color:var(--success);font-weight:600">Free</span></div>
+              <div style="text-align:center;background:#ffe8e8;border:2px solid #ffcdd2;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-09<br><span style="color:var(--danger);font-weight:600">Occ</span></div>
+              <div style="text-align:center;background:#f0f0ff;border:2px solid #c5cae9;border-radius:8px;padding:8px 4px;font-size:11px;cursor:pointer"><div style="font-size:18px">🛏️</div>B-10<br><span style="color:#5c35c0;font-weight:600">Maint</span></div>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:16px;font-size:12px">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:#ffe8e8;border:1px solid #ffcdd2"></div>Occupied</div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:#e8faf3;border:1px solid #b2dfdb"></div>Available</div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:#fff8e6;border:1px solid #ffe082"></div>Reserved</div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:#f0f0ff;border:1px solid #c5cae9"></div>Maintenance</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SURGERY / OT -->
+      <div class="page" id="page-surgery">
+        <div class="breadcrumb">🏠 Home / <span>Surgery / OT</span></div>
+        <div class="section-title">Operation Theatre Management</div>
+        <div class="section-sub">Surgery scheduling, OT room status, team assignment</div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><h3>🔪 OT Schedule Today</h3><button class="btn btn-primary btn-sm">Schedule Surgery</button></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Patient</th><th>Procedure</th><th>Surgeon</th><th>OT</th><th>Status</th></tr></thead><tbody>
+              <tr><td>07:30</td><td>Sanjay Gupta</td><td>Appendectomy</td><td>Dr. Kapoor</td><td>OT-1</td><td><span class="badge badge-success">Completed</span></td></tr>
+              <tr><td>10:30</td><td>Arjun Mehta</td><td>Knee Replacement</td><td>Dr. Kapoor</td><td>OT-2</td><td><span class="badge badge-primary">In Progress</span></td></tr>
+              <tr><td>14:00</td><td>Leela Verma</td><td>Cataract Surgery</td><td>Dr. Rao</td><td>OT-3</td><td><span class="badge badge-neutral">Scheduled</span></td></tr>
+              <tr><td>16:30</td><td>Ravi Sharma</td><td>Hernia Repair</td><td>Dr. Mehta</td><td>OT-1</td><td><span class="badge badge-neutral">Scheduled</span></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="card"><div class="card-header"><h3>🏥 OT Room Status</h3></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="background:#e8faf3;border:2px solid #b2dfdb;border-radius:12px;padding:16px;text-align:center"><div style="font-size:28px">🟢</div><strong>OT-1</strong><div style="font-size:12px;color:var(--success)">Available</div></div>
+                <div style="background:#ffe8e8;border:2px solid #ffcdd2;border-radius:12px;padding:16px;text-align:center"><div style="font-size:28px">🔴</div><strong>OT-2</strong><div style="font-size:12px;color:var(--danger)">In Use</div></div>
+                <div style="background:#fff8e6;border:2px solid #ffe082;border-radius:12px;padding:16px;text-align:center"><div style="font-size:28px">🟡</div><strong>OT-3</strong><div style="font-size:12px;color:var(--warning)">Prep</div></div>
+                <div style="background:#e8faf3;border:2px solid #b2dfdb;border-radius:12px;padding:16px;text-align:center"><div style="font-size:28px">🟢</div><strong>OT-4</strong><div style="font-size:12px;color:var(--success)">Available</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AMBULANCE -->
+      <div class="page" id="page-ambulance">
+        <div class="breadcrumb">🏠 Home / <span>Ambulance</span></div>
+        <div class="section-title">Ambulance Management</div>
+        <div class="section-sub">Fleet tracking, dispatch, and emergency response</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">🚑</div><div class="stat-val">12</div><div class="stat-label">Total Fleet</div></div>
+          <div class="stat-card red"><div class="stat-icon">🔴</div><div class="stat-val">4</div><div class="stat-label">On Call</div></div>
+          <div class="stat-card green"><div class="stat-icon">🟢</div><div class="stat-val">6</div><div class="stat-label">Available</div></div>
+          <div class="stat-card orange"><div class="stat-icon">🔧</div><div class="stat-val">2</div><div class="stat-label">Maintenance</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🚑 Ambulance Fleet</h3><button class="btn btn-danger btn-sm">🚨 Dispatch Emergency</button></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Vehicle</th><th>Type</th><th>Driver</th><th>Paramedic</th><th>Status</th><th>Last Location</th></tr></thead><tbody>
+            <tr><td><strong>AMB-01</strong></td><td>ALS</td><td>Ramesh D.</td><td>Suresh P.</td><td><span class="badge badge-success">Available</span></td><td>Hospital Base</td></tr>
+            <tr><td><strong>AMB-02</strong></td><td>BLS</td><td>Kiran M.</td><td>Deepa R.</td><td><span class="badge badge-danger">En Route</span></td><td>Sector 12, 3km away</td></tr>
+            <tr><td><strong>AMB-03</strong></td><td>ICU Ambulance</td><td>Pavan K.</td><td>Neha S.</td><td><span class="badge badge-primary">Returning</span></td><td>City Hospital — 8km</td></tr>
+            <tr><td><strong>AMB-04</strong></td><td>ALS</td><td>Raju T.</td><td>Priya N.</td><td><span class="badge badge-warning">On Standby</span></td><td>Block B Entry</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- BILLING -->
+      <div class="page" id="page-billing">
+        <div class="breadcrumb">🏠 Home / <span>Billing</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Billing & Payments</div><div class="section-sub">Invoices, payments, and financial transactions</div></div>
+          <button class="btn btn-primary" onclick="openModal('newBill')">➕ Generate Invoice</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-val">₹42L</div><div class="stat-label">Revenue This Month</div><div class="stat-change up">↑ 18% vs last month</div></div>
+          <div class="stat-card blue"><div class="stat-icon">📄</div><div class="stat-val">1,842</div><div class="stat-label">Invoices Generated</div></div>
+          <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-val">₹8.4L</div><div class="stat-label">Pending Payments</div></div>
+          <div class="stat-card red"><div class="stat-icon">❌</div><div class="stat-val">₹1.2L</div><div class="stat-label">Outstanding Dues</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>💳 Recent Invoices</h3></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Invoice #</th><th>Patient</th><th>Date</th><th>Services</th><th>Amount</th><th>Insurance</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            <tr><td><strong>INV-4521</strong></td><td>Raj Kumar</td><td>14 Mar</td><td>ICU, Surgery, Meds</td><td><strong>₹1,24,500</strong></td><td>₹80,000</td><td><span class="badge badge-success">Paid</span></td><td><button class="btn btn-outline btn-sm">Print</button></td></tr>
+            <tr><td><strong>INV-4522</strong></td><td>Sunita Patel</td><td>13 Mar</td><td>OPD, Lab Tests</td><td><strong>₹8,200</strong></td><td>—</td><td><span class="badge badge-warning">Pending</span></td><td><button class="btn btn-primary btn-sm">Collect</button></td></tr>
+            <tr><td><strong>INV-4523</strong></td><td>Arjun Mehta</td><td>12 Mar</td><td>Knee Surgery, Ward</td><td><strong>₹2,45,000</strong></td><td>₹1,80,000</td><td><span class="badge badge-danger">Partial</span></td><td><button class="btn btn-primary btn-sm">Collect</button></td></tr>
+            <tr><td><strong>INV-4524</strong></td><td>Priya Desai</td><td>14 Mar</td><td>Maternity, USG</td><td><strong>₹35,000</strong></td><td>₹25,000</td><td><span class="badge badge-success">Paid</span></td><td><button class="btn btn-outline btn-sm">Print</button></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- INSURANCE -->
+      <div class="page" id="page-insurance">
+        <div class="breadcrumb">🏠 Home / <span>Insurance</span></div>
+        <div class="section-title">Insurance Management</div>
+        <div class="section-sub">Claims processing, TPA coordination, and approvals</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">🛡️</div><div class="stat-val">342</div><div class="stat-label">Active Claims</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">₹28L</div><div class="stat-label">Approved This Month</div></div>
+          <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-val">84</div><div class="stat-label">Pending Review</div></div>
+          <div class="stat-card red"><div class="stat-icon">❌</div><div class="stat-val">12</div><div class="stat-label">Rejected Claims</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🛡️ Insurance Claims</h3><button class="btn btn-primary btn-sm">+ Submit Claim</button></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Claim ID</th><th>Patient</th><th>TPA/Insurer</th><th>Policy No.</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            <tr><td>CLM-1001</td><td>Raj Kumar</td><td>Star Health</td><td>SH-892341</td><td>₹80,000</td><td><span class="badge badge-success">Approved</span></td><td><button class="btn btn-outline btn-sm">Details</button></td></tr>
+            <tr><td>CLM-1002</td><td>Arjun Mehta</td><td>HDFC Ergo</td><td>HE-445521</td><td>₹1,80,000</td><td><span class="badge badge-warning">Under Review</span></td><td><button class="btn btn-outline btn-sm">Details</button></td></tr>
+            <tr><td>CLM-1003</td><td>Priya Desai</td><td>ICICI Lombard</td><td>IL-334420</td><td>₹25,000</td><td><span class="badge badge-success">Approved</span></td><td><button class="btn btn-outline btn-sm">Details</button></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="breadcrumb">🏠 Home / <span>Inventory</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><div class="section-title">Inventory Management</div><div class="section-sub">Medical supplies, equipment, and stock control</div></div>
+          <button class="btn btn-primary" onclick="openModal('addInventory')">➕ Add Item</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-val">4,821</div><div class="stat-label">Total Items</div></div>
+          <div class="stat-card red"><div class="stat-icon">🔴</div><div class="stat-val">23</div><div class="stat-label">Low Stock Alerts</div></div>
+          <div class="stat-card orange"><div class="stat-icon">⏰</div><div class="stat-val">14</div><div class="stat-label">Expiring Soon</div></div>
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-val">₹18L</div><div class="stat-label">Stock Value</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📦 Inventory List</h3><div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm">🔽 Category</button><button class="btn btn-outline btn-sm">📥 Import</button></div></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Item Code</th><th>Name</th><th>Category</th><th>Stock</th><th>Unit</th><th>Expiry</th><th>Reorder Level</th><th>Status</th></tr></thead><tbody>
+            <tr><td>IT-001</td><td>Paracetamol 500mg</td><td>Medicine</td><td><strong style="color:var(--danger)">20</strong></td><td>Tabs</td><td>Dec 2026</td><td>200</td><td><span class="badge badge-danger">Low</span></td></tr>
+            <tr><td>IT-002</td><td>Surgical Gloves (L)</td><td>PPE</td><td>450</td><td>Pairs</td><td>Aug 2027</td><td>500</td><td><span class="badge badge-warning">Reorder</span></td></tr>
+            <tr><td>IT-003</td><td>IV Cannula 22G</td><td>Consumable</td><td>1,200</td><td>Pcs</td><td>Jun 2027</td><td>300</td><td><span class="badge badge-success">Adequate</span></td></tr>
+            <tr><td>IT-004</td><td>Saline 500ml</td><td>Fluids</td><td>380</td><td>Bags</td><td>Sep 2026</td><td>200</td><td><span class="badge badge-success">Adequate</span></td></tr>
+            <tr><td>IT-005</td><td>Insulin Glargine</td><td>Medicine</td><td><strong style="color:var(--danger)">35</strong></td><td>Vials</td><td>Apr 2026</td><td>100</td><td><span class="badge badge-danger">Critical</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- HRM / PAYROLL -->
+      <div class="page" id="page-hrm">
+        <div class="breadcrumb">🏠 Home / <span>HRM & Payroll</span></div>
+        <div class="section-title">Human Resources & Payroll</div>
+        <div class="section-sub">Attendance, leave, shifts, and salary management</div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><h3>⏰ Attendance Today</h3></div>
+            <div class="card-body">
+              <div style="text-align:center;margin-bottom:20px">
+                <div style="font-size:52px;font-weight:700;color:var(--primary)">342</div>
+                <div style="color:var(--text-muted);font-size:14px">of 419 staff present</div>
+                <div class="progress" style="margin-top:12px;height:10px"><div class="progress-bar" style="width:82%;background:linear-gradient(90deg,var(--primary),var(--success))"></div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="background:var(--bg);border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--success)">342</div><div style="font-size:12px;color:var(--text-muted)">Present</div></div>
+                <div style="background:var(--bg);border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--danger)">32</div><div style="font-size:12px;color:var(--text-muted)">Absent</div></div>
+                <div style="background:var(--bg);border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--warning)">28</div><div style="font-size:12px;color:var(--text-muted)">On Leave</div></div>
+                <div style="background:var(--bg);border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--primary)">17</div><div style="font-size:12px;color:var(--text-muted)">Late</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><h3>💵 Payroll Summary — March 2026</h3><button class="btn btn-primary btn-sm">Process Payroll</button></div>
+            <div class="card-body">
+              <div style="margin-bottom:20px">
+                <div class="fin-label">Total Payroll This Month</div>
+                <div class="fin-big" style="color:var(--primary)">₹84,20,000</div>
+                <div class="fin-trend up" style="color:var(--success)">3.2% from last month</div>
+              </div>
+              <table class="table"><thead><tr><th>Category</th><th>Count</th><th>Total Salary</th></tr></thead><tbody>
+                <tr><td>Doctors</td><td>124</td><td>₹52,00,000</td></tr>
+                <tr><td>Nurses</td><td>210</td><td>₹21,00,000</td></tr>
+                <tr><td>Support Staff</td><td>85</td><td>₹11,20,000</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="breadcrumb">🏠 Home / <span>Reports</span></div>
+        <div class="section-title">Reports & Analytics</div>
+        <div class="section-sub">Comprehensive hospital performance metrics</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-val">1,248</div><div class="stat-label">Total Patients</div><div class="stat-change up">↑ 12% this month</div></div>
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-val">₹4.2Cr</div><div class="stat-label">Annual Revenue</div><div class="stat-change up">↑ 22% YoY</div></div>
+          <div class="stat-card orange"><div class="stat-icon">📊</div><div class="stat-val">94.2%</div><div class="stat-label">Patient Satisfaction</div><div class="stat-change up">↑ 1.5%</div></div>
+          <div class="stat-card red"><div class="stat-icon">⏱️</div><div class="stat-val">4.2d</div><div class="stat-label">Avg Length of Stay</div><div class="stat-change down">↓ 0.3d improved</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><h3>📊 Revenue by Department</h3></div>
+            <div class="card-body">
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Cardiology</span><strong>₹1.2Cr</strong></div><div class="progress"><div class="progress-bar" style="width:85%;background:var(--primary)"></div></div></div>
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Orthopedics</span><strong>₹95L</strong></div><div class="progress"><div class="progress-bar" style="width:70%;background:var(--success)"></div></div></div>
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Neurology</span><strong>₹78L</strong></div><div class="progress"><div class="progress-bar" style="width:58%;background:var(--warning)"></div></div></div>
+              <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Maternity</span><strong>₹65L</strong></div><div class="progress"><div class="progress-bar" style="width:48%;background:#9c27b0"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Emergency</span><strong>₹42L</strong></div><div class="progress"><div class="progress-bar" style="width:30%;background:var(--danger)"></div></div></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><h3>📥 Available Reports</h3></div>
+            <div class="card-body">
+              <div style="display:grid;gap:10px">
+                <button class="btn btn-outline" style="justify-content:flex-start">📄 Daily Census Report</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">💰 Financial Summary</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">🔬 Lab Turnaround Report</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">🛏️ Bed Utilization Report</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">👨‍⚕️ Doctor Performance</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">💊 Pharmacy Consumption</button>
+                <button class="btn btn-outline" style="justify-content:flex-start">🛡️ Insurance Claims Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="breadcrumb">🏠 Home / <span>Settings</span></div>
+        <div class="section-title">System Settings</div>
+        <div class="section-sub">Configure hospital information, modules, and system preferences</div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><h3>🏥 Hospital Information</h3></div>
+            <div class="card-body">
+              <div style="display:grid;gap:14px">
+                <div class="form-field"><label>Hospital Name</label><input type="text" value="MediCore General Hospital"></div>
+                <div class="form-field"><label>Registration No.</label><input type="text" value="HOS-MH-2021-4521"></div>
+                <div class="form-field"><label>Address</label><input type="text" value="12, Health Boulevard, Mumbai 400001"></div>
+                <div class="form-field"><label>Contact Email</label><input type="email" value="admin@medicore.hospital"></div>
+                <div class="form-field"><label>Helpline</label><input type="text" value="1800-MEDICORE"></div>
+                <button class="btn btn-primary">💾 Save Changes</button>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><h3>🎨 Appearance & Theme</h3></div>
+            <div class="card-body">
+              <div style="display:grid;gap:16px">
+                <div>
+                  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text)">Background Color</div>
+                  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px" id="bgPresets">
+                    <div class="bg-swatch" data-color="#f0f4f8" title="Default Blue-Grey" style="background:#f0f4f8"></div>
+                    <div class="bg-swatch" data-color="#f5f5f5" title="Clean White" style="background:#f5f5f5"></div>
+                    <div class="bg-swatch" data-color="#eef7f0" title="Mint Green" style="background:#eef7f0"></div>
+                    <div class="bg-swatch" data-color="#fff8f0" title="Warm Peach" style="background:#fff8f0"></div>
+                    <div class="bg-swatch" data-color="#f3eeff" title="Lavender" style="background:#f3eeff"></div>
+                    <div class="bg-swatch" data-color="#e8f4ff" title="Sky Blue" style="background:#e8f4ff"></div>
+                    <div class="bg-swatch" data-color="#fff0f5" title="Rose" style="background:#fff0f5"></div>
+                    <div class="bg-swatch" data-color="#f0fff4" title="Emerald" style="background:#f0fff4"></div>
+                    <div class="bg-swatch" data-color="#1a2332" title="Dark Mode" style="background:#1a2332"></div>
+                    <div class="bg-swatch" data-color="#0f1923" title="Midnight" style="background:#0f1923"></div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;margin-bottom:6px">Custom Color</div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <input type="color" id="bgColorPicker" value="#f0f4f8" style="width:48px;height:38px;border:2px solid var(--border);border-radius:8px;cursor:pointer;padding:2px;background:none">
+                      <input type="text" id="bgColorHex" value="#f0f4f8" placeholder="#rrggbb" style="width:100px;padding:9px 12px;border:2px solid var(--border);border-radius:10px;font-size:13px;font-family:monospace;outline:none">
+                      <button class="btn btn-primary btn-sm" onclick="applyCustomBg()">Apply</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div style="font-size:13px;font-weight:700">Sidebar Color</div>
+                  <input type="color" id="sidebarColorPicker" value="#0a1628" style="width:40px;height:32px;border:2px solid var(--border);border-radius:8px;cursor:pointer;padding:2px;background:none" oninput="applySidebarColor(this.value)">
+                  <button class="btn btn-outline btn-sm" onclick="resetColors()">↺ Reset All</button>
+                </div>
+                <div id="bgPreview" style="height:44px;border-radius:10px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text-muted);transition:background 0.3s">
+                  Preview area
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px"><div class="card-header"><h3>⚙️ Module Configuration</h3></div>
+            <div class="card-body">
+              <div style="display:grid;gap:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg);border-radius:10px"><span style="font-size:14px;font-weight:500">🔬 Lab Module</span><label style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> Active</label></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg);border-radius:10px"><span style="font-size:14px;font-weight:500">🩻 Radiology Module</span><label style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> Active</label></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg);border-radius:10px"><span style="font-size:14px;font-weight:500">💊 Pharmacy Module</span><label style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> Active</label></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg);border-radius:10px"><span style="font-size:14px;font-weight:500">🛡️ Insurance Integration</span><label style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> Active</label></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg);border-radius:10px"><span style="font-size:14px;font-weight:500">🚑 Ambulance Tracking</span><label style="cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> Inactive</label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end layout -->
+</div><!-- end appPage -->
+
+<!-- ===== PATIENT PORTAL (separate layout) ===== -->
+<div id="patientPortal" style="display:none;min-height:100vh;background:linear-gradient(135deg,#f0f7ff 0%,#e8f4ff 100%)">
+  <div style="background:#fff;padding:0 30px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(26,107,255,0.08);position:sticky;top:0;z-index:50">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--success));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">🏥</div>
+      <div><div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700">MediCore</div><div style="font-size:11px;color:var(--text-muted)">Patient Portal</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:14px;font-weight:600" id="patientPortalName">Welcome</div>
+      <button onclick="doLogout()" style="padding:8px 16px;border-radius:8px;border:2px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--danger)">🚪 Logout</button>
+    </div>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;padding:30px 20px">
+    <div style="margin-bottom:24px">
+      <h2 style="font-size:24px;font-weight:700" id="patientWelcomeMsg">Good morning! 👋</h2>
+      <p style="color:var(--text-muted);margin-top:4px">Here's your health summary and upcoming schedule</p>
+    </div>
+    <!-- Quick Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+      <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="font-size:28px;margin-bottom:8px">📅</div><div style="font-size:22px;font-weight:700;color:var(--primary)">2</div><div style="font-size:13px;color:var(--text-muted)">Upcoming Appointments</div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="font-size:28px;margin-bottom:8px">💊</div><div style="font-size:22px;font-weight:700;color:var(--success)">3</div><div style="font-size:13px;color:var(--text-muted)">Active Prescriptions</div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="font-size:28px;margin-bottom:8px">🔬</div><div style="font-size:22px;font-weight:700;color:var(--warning)">1</div><div style="font-size:13px;color:var(--text-muted)">Pending Lab Results</div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="font-size:28px;margin-bottom:8px">💳</div><div style="font-size:22px;font-weight:700;color:var(--danger)">₹8,200</div><div style="font-size:13px;color:var(--text-muted)">Outstanding Balance</div>
+      </div>
+    </div>
+    <!-- Patient Content Grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <!-- My Appointments -->
+      <div style="background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <h3 style="font-size:15px;font-weight:700">📅 My Appointments</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('addAppt')">+ Book New</button>
+        </div>
+        <div style="padding:16px">
+          <div style="padding:14px;background:#f8faff;border-radius:10px;margin-bottom:10px;border-left:4px solid var(--primary)">
+            <div style="font-weight:700;font-size:14px">Dr. Rajan Shah — Cardiology</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:3px">📆 15 March 2026 &nbsp; 🕙 10:00 AM</div>
+            <div style="margin-top:8px;display:flex;gap:8px"><span class="badge badge-primary">Follow-up</span><span class="badge badge-success">Confirmed</span></div>
+          </div>
+          <div style="padding:14px;background:#f8faff;border-radius:10px;border-left:4px solid var(--warning)">
+            <div style="font-weight:700;font-size:14px">Dr. Anita Mehta — General</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:3px">📆 22 March 2026 &nbsp; 🕑 2:30 PM</div>
+            <div style="margin-top:8px;display:flex;gap:8px"><span class="badge badge-warning">Consultation</span><span class="badge badge-neutral">Scheduled</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- My Prescriptions -->
+      <div style="background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border)"><h3 style="font-size:15px;font-weight:700">💊 Active Prescriptions</h3></div>
+        <div style="padding:16px;display:grid;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f0fff4;border-radius:10px;border:1px solid #b2dfdb">
+            <div><div style="font-weight:700;font-size:13px">Aspirin 75mg</div><div style="font-size:12px;color:var(--text-muted)">Once daily — after food</div></div>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f0fff4;border-radius:10px;border:1px solid #b2dfdb">
+            <div><div style="font-weight:700;font-size:13px">Metoprolol 25mg</div><div style="font-size:12px;color:var(--text-muted)">Twice daily — morning & night</div></div>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff8e6;border-radius:10px;border:1px solid #ffe082">
+            <div><div style="font-weight:700;font-size:13px">Atorvastatin 40mg</div><div style="font-size:12px;color:var(--text-muted)">Once at night</div></div>
+            <span class="badge badge-warning">Refill Soon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <!-- Lab Results -->
+      <div style="background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border)"><h3 style="font-size:15px;font-weight:700">🔬 My Lab Results</h3></div>
+        <div style="padding:16px">
+          <div style="padding:12px;border-radius:10px;background:#fff0f0;border-left:4px solid var(--danger);margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between"><strong style="font-size:13px">CBC — Complete Blood Count</strong><span class="badge badge-danger">Review Needed</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Collected: 10 Mar 2026 | Dr. Shah</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openModal('labResult')">View Report</button>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:#f0fff4;border-left:4px solid var(--success)">
+            <div style="display:flex;justify-content:space-between"><strong style="font-size:13px">Lipid Profile</strong><span class="badge badge-success">Normal</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Collected: 28 Feb 2026 | Dr. Mehta</div>
+          </div>
+        </div>
+      </div>
+      <!-- My Bills -->
+      <div style="background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(26,107,255,0.07);border:1px solid var(--border)">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border)"><h3 style="font-size:15px;font-weight:700">💳 Bills & Payments</h3></div>
+        <div style="padding:16px;display:grid;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8faff;border-radius:10px">
+            <div><div style="font-weight:700;font-size:13px">INV-4521 — Consultation</div><div style="font-size:12px;color:var(--text-muted)">5 Mar 2026</div></div>
+            <div style="text-align:right"><div style="font-weight:700">₹1,500</div><span class="badge badge-success">Paid</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff8e6;border-radius:10px">
+            <div><div style="font-weight:700;font-size:13px">INV-4598 — Lab Tests</div><div style="font-size:12px;color:var(--text-muted)">10 Mar 2026</div></div>
+            <div style="text-align:right"><div style="font-weight:700">₹8,200</div><span class="badge badge-warning">Pending</span></div>
+          </div>
+          <button class="btn btn-outline" style="width:100%;justify-content:center">View All Invoices</button>
+        </div>
+      </div>
+    </div>
+    <!-- AI Health Assistant -->
+    <div style="background:linear-gradient(135deg,#0a1628,#1a3a6b);border-radius:16px;padding:24px;color:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div><h3 style="font-size:16px;font-weight:700">🤖 AI Health Assistant</h3><p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:2px">Ask about your medications, reports, or health concerns</p></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <input type="text" id="patientAIInput" placeholder="e.g. What does my CBC result mean? Are my meds safe together?" style="flex:1;padding:12px 16px;border-radius:10px;border:none;font-size:14px;outline:none;background:rgba(255,255,255,0.1);color:#fff;font-family:'DM Sans',sans-serif" />
+        <button class="btn btn-primary" onclick="askPatientAI(this)" style="flex-shrink:0">Ask AI →</button>
+      </div>
+      <div id="patientAIResponse" style="margin-top:14px;padding:14px;background:rgba(255,255,255,0.08);border-radius:10px;font-size:13px;line-height:1.7;display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <!-- Add Patient Modal -->
+  <div class="modal" id="modal-addPatient">
+    <div class="modal-header"><h3>➕ Register New Patient</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>First Name</label><input type="text" placeholder="Enter first name"></div>
+        <div class="form-field"><label>Last Name</label><input type="text" placeholder="Enter last name"></div>
+        <div class="form-field"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-field"><label>Gender</label><select><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-field"><label>Phone</label><input type="tel" placeholder="+91-XXXXXXXXXX"></div>
+        <div class="form-field"><label>Blood Group</label><select><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="form-field" style="grid-column:1/-1"><label>Address</label><input type="text" placeholder="Full address"></div>
+        <div class="form-field"><label>Department</label><select><option>Cardiology</option><option>General</option><option>Orthopedics</option><option>Neurology</option><option>Maternity</option><option>Pediatrics</option><option>Emergency</option></select></div>
+        <div class="form-field"><label>Assigned Doctor</label><select><option>Dr. Shah</option><option>Dr. Mehta</option><option>Dr. Kapoor</option><option>Dr. Joshi</option></select></div>
+        <div class="form-field"><label>Insurance ID</label><input type="text" placeholder="If applicable"></div>
+        <div class="form-field"><label>Emergency Contact</label><input type="tel" placeholder="Contact number"></div>
+        <div class="form-field" style="grid-column:1/-1"><label>Chief Complaint</label><textarea placeholder="Describe the chief complaint..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="registerPatient(this)">🤖 Register Patient</button></div>
+  </div>
+
+  <!-- View Patient Modal -->
+  <div class="modal" id="modal-viewPatient" style="display:none">
+    <div class="modal-header"><h3>🏥 Patient Details — Raj Kumar (P-10241)</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:20px;margin-bottom:20px;align-items:center">
+        <div class="patient-avatar" style="width:64px;height:64px;font-size:24px">RK</div>
+        <div><div style="font-size:20px;font-weight:700">Raj Kumar</div><div style="color:var(--text-muted);font-size:14px">P-10241 | 45M | Blood: B+</div><span class="badge badge-danger">Critical</span></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>Diagnosis</label><input type="text" value="Acute Myocardial Infarction" readonly></div>
+        <div class="form-field"><label>Department</label><input type="text" value="Cardiology" readonly></div>
+        <div class="form-field"><label>Admitted On</label><input type="text" value="12 March 2026" readonly></div>
+        <div class="form-field"><label>Ward / Bed</label><input type="text" value="ICU — Bed 3" readonly></div>
+        <div class="form-field"><label>Attending Doctor</label><input type="text" value="Dr. Rajan Shah" readonly></div>
+        <div class="form-field"><label>Phone</label><input type="text" value="+91-9876543210" readonly></div>
+      </div>
+      <div class="vital-row" style="margin-top:16px">
+        <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">BP</div><div class="val" style="color:var(--danger)">140/90</div></div>
+        <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">HR</div><div class="val" style="color:var(--warning)">92</div></div>
+        <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">SpO₂</div><div class="val" style="color:var(--success)">97%</div></div>
+        <div class="vital-card"><div style="font-size:11px;color:var(--text-muted)">Temp</div><div class="val">98.6°F</div></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Close</button><button class="btn btn-primary">Edit Records</button><button class="btn btn-success" onclick="dischargePatient(this)">🤖 Discharge</button></div>
+  </div>
+
+  <!-- Add Appointment Modal -->
+  <div class="modal" id="modal-addAppt" style="display:none">
+    <div class="modal-header"><h3>📅 Schedule New Appointment</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Patient Name/ID</label><input type="text" placeholder="Search patient..."></div>
+        <div class="form-field"><label>Doctor</label><select><option>Dr. Shah</option><option>Dr. Mehta</option><option>Dr. Kapoor</option><option>Dr. Joshi</option><option>Dr. Sharma</option></select></div>
+        <div class="form-field"><label>Date</label><input type="date"></div>
+        <div class="form-field"><label>Time</label><input type="time"></div>
+        <div class="form-field"><label>Type</label><select><option>Consultation</option><option>Follow-up</option><option>Check-up</option><option>Procedure</option><option>Emergency</option></select></div>
+        <div class="form-field"><label>Department</label><select><option>Cardiology</option><option>General</option><option>Orthopedics</option><option>Neurology</option></select></div>
+        <div class="form-field" style="grid-column:1/-1"><label>Notes</label><textarea placeholder="Any special requirements..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="bookAppointment(this)">🤖 Book Appointment</button></div>
+  </div>
+
+  <!-- Lab Result Modal -->
+  <div class="modal" id="modal-labResult" style="display:none">
+    <div class="modal-header"><h3>🔬 Lab Result — L-4521 (CBC)</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="alert alert-warning">⚠️ <strong>Critical value detected:</strong> WBC count is above normal range.</div>
+      <table class="table" style="margin-top:12px">
+        <thead><tr><th>Parameter</th><th>Result</th><th>Normal Range</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Hemoglobin</td><td>11.2 g/dL</td><td>13.5–17.5</td><td><span class="badge badge-warning">Low</span></td></tr>
+          <tr><td>WBC Count</td><td>14,500 /µL</td><td>4,500–11,000</td><td><span class="badge badge-danger">High</span></td></tr>
+          <tr><td>Platelets</td><td>2,40,000 /µL</td><td>1,50,000–4,00,000</td><td><span class="badge badge-success">Normal</span></td></tr>
+          <tr><td>RBC</td><td>4.2 M/µL</td><td>4.7–6.1</td><td><span class="badge badge-warning">Low</span></td></tr>
+          <tr><td>Hematocrit</td><td>38%</td><td>41–53%</td><td><span class="badge badge-warning">Low</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="printLabReport(this)">🤖 Interpret & Print</button></div>
+  </div>
+
+  <!-- Add Staff Modal -->
+  <div class="modal" id="modal-addStaff" style="display:none">
+    <div class="modal-header"><h3>👨‍⚕️ Add New Staff Member</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Full Name</label><input type="text" placeholder="Enter full name"></div>
+        <div class="form-field"><label>Role</label><select><option>Doctor</option><option>Nurse</option><option>Lab Technician</option><option>Receptionist</option><option>Admin</option></select></div>
+        <div class="form-field"><label>Specialization</label><input type="text" placeholder="e.g. Cardiology"></div>
+        <div class="form-field"><label>Department</label><select><option>Cardiology</option><option>General</option><option>Orthopedics</option><option>Emergency</option></select></div>
+        <div class="form-field"><label>Phone</label><input type="tel" placeholder="+91-XXXXXXXXXX"></div>
+        <div class="form-field"><label>Email</label><input type="email" placeholder="staff@medicore.hospital"></div>
+        <div class="form-field"><label>Shift</label><select><option>Morning (7AM–3PM)</option><option>Evening (3PM–11PM)</option><option>Night (11PM–7AM)</option></select></div>
+        <div class="form-field"><label>Joining Date</label><input type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="addStaffMember(this)">🤖 Add Staff</button></div>
+  </div>
+
+  <!-- New Bill Modal -->
+  <div class="modal" id="modal-newBill" style="display:none">
+    <div class="modal-header"><h3>💳 Generate Invoice</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Patient</label><input type="text" placeholder="Patient name or ID"></div>
+        <div class="form-field"><label>Invoice Date</label><input type="date"></div>
+      </div>
+      <div style="border:2px dashed var(--border);border-radius:10px;padding:16px;margin:16px 0">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px">Services / Items</div>
+        <table style="width:100%;font-size:13px">
+          <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">Service</th><th style="text-align:right;padding:6px;border-bottom:1px solid var(--border)">Amount</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:6px">Room Charges (5 days)</td><td style="text-align:right;padding:6px">₹25,000</td></tr>
+            <tr><td style="padding:6px">Doctor Consultation</td><td style="text-align:right;padding:6px">₹5,000</td></tr>
+            <tr><td style="padding:6px">Surgery (Knee Replacement)</td><td style="text-align:right;padding:6px">₹1,80,000</td></tr>
+            <tr><td style="padding:6px">Lab Tests (CBC, Lipid, HbA1c)</td><td style="text-align:right;padding:6px">₹3,500</td></tr>
+            <tr><td style="padding:6px">Medicines</td><td style="text-align:right;padding:6px">₹8,200</td></tr>
+          </tbody>
+          <tfoot>
+            <tr style="border-top:2px solid var(--border)"><td style="padding:8px;font-weight:700">Total</td><td style="text-align:right;padding:8px;font-weight:700;color:var(--primary)">₹2,21,700</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>Payment Mode</label><select><option>Cash</option><option>Card</option><option>UPI</option><option>Insurance</option><option>NEFT</option></select></div>
+        <div class="form-field"><label>Discount (%)</label><input type="number" value="0" min="0" max="100"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="generateBill(this)">🤖 Generate & Print</button></div>
+  </div>
+
+  <!-- Add Inventory Modal -->
+  <div class="modal" id="modal-addInventory" style="display:none">
+    <div class="modal-header"><h3>📦 Add Inventory Item</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Item Name</label><input type="text" placeholder="Enter item name"></div>
+        <div class="form-field"><label>Category</label><select><option>Medicine</option><option>Consumable</option><option>PPE</option><option>Equipment</option><option>Fluids</option></select></div>
+        <div class="form-field"><label>Quantity</label><input type="number" placeholder="Enter quantity"></div>
+        <div class="form-field"><label>Unit</label><select><option>Tabs</option><option>Vials</option><option>Bags</option><option>Pcs</option><option>Pairs</option><option>Boxes</option></select></div>
+        <div class="form-field"><label>Expiry Date</label><input type="date"></div>
+        <div class="form-field"><label>Supplier</label><input type="text" placeholder="Supplier name"></div>
+        <div class="form-field"><label>Unit Cost (₹)</label><input type="number" placeholder="0.00"></div>
+        <div class="form-field"><label>Reorder Level</label><input type="number" placeholder="Min stock level"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="addInventoryItem(this)">🤖 Add Item</button></div>
+  </div>
+
+  <!-- Add Test Modal -->
+  <div class="modal" id="modal-addTest" style="display:none">
+    <div class="modal-header"><h3>🔬 Request Lab Test</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Patient</label><input type="text" placeholder="Patient name or ID"></div>
+        <div class="form-field"><label>Ordering Doctor</label><select><option>Dr. Shah</option><option>Dr. Mehta</option><option>Dr. Kapoor</option></select></div>
+        <div class="form-field"><label>Test Type</label><select><option>CBC</option><option>Lipid Profile</option><option>HbA1c</option><option>LFT</option><option>KFT</option><option>Urine Culture</option><option>Blood Culture</option></select></div>
+        <div class="form-field"><label>Priority</label><select><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
+        <div class="form-field" style="grid-column:1/-1"><label>Clinical Notes</label><textarea placeholder="Clinical context or special instructions..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="submitLabTest(this)">🤖 Submit Request</button></div>
+  </div>
+</div>
+
+<script>
+  // ===== DATE =====
+  const now = new Date();
+  document.getElementById('currentDate').textContent = now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+  // ===== IN-MEMORY DATA STORE =====
+  const store = {
+    patients: [
+      { id:'P-10241', name:'Raj Kumar', age:45, gender:'Male', blood:'B+', dept:'Cardiology', doctor:'Dr. Shah', status:'Critical', phone:'+91-9876543210', admitted:'12 Mar 2026' },
+      { id:'P-10242', name:'Sunita Patel', age:32, gender:'Female', blood:'A+', dept:'Maternity', doctor:'Dr. Mehta', status:'Stable', phone:'+91-9812345678', admitted:'10 Mar 2026' },
+      { id:'P-10243', name:'Arjun Mehta', age:55, gender:'Male', blood:'O+', dept:'Orthopedics', doctor:'Dr. Kapoor', status:'Stable', phone:'+91-9900112233', admitted:'08 Mar 2026' },
+      { id:'P-10244', name:'Priya Desai', age:28, gender:'Female', blood:'AB+', dept:'General', doctor:'Dr. Sharma', status:'Stable', phone:'+91-9911223344', admitted:'09 Mar 2026' },
+      { id:'P-10245', name:'Vikram Rao', age:61, gender:'Male', blood:'B-', dept:'Neurology', doctor:'Dr. Joshi', status:'Observation', phone:'+91-9867543210', admitted:'07 Mar 2026' },
+    ],
+    appointments: [
+      { time:'09:00', patient:'Raj Kumar', doctor:'Dr. Shah', type:'Follow-up', status:'Completed' },
+      { time:'09:30', patient:'Sunita Patel', doctor:'Dr. Mehta', type:'Consultation', status:'In Progress' },
+      { time:'10:00', patient:'Arjun Mehta', doctor:'Dr. Kapoor', type:'Post-Op', status:'Waiting' },
+      { time:'10:30', patient:'Priya Desai', doctor:'Dr. Sharma', type:'Checkup', status:'Scheduled' },
+    ],
+    staff: [
+      { id:'D-001', name:'Dr. Rajan Shah', role:'Doctor', spec:'Cardiologist', dept:'Cardiology', shift:'Morning', status:'On Duty' },
+      { id:'D-002', name:'Dr. Anita Mehta', role:'Doctor', spec:'Gynecologist', dept:'Maternity', shift:'Morning', status:'On Duty' },
+      { id:'D-003', name:'Dr. Vijay Kapoor', role:'Doctor', spec:'Orthopedic Surgeon', dept:'Orthopedics', shift:'Morning', status:'In Surgery' },
+    ],
+    inventory: [],
+    bills: [],
+  };
+
+  // ===== CLAUDE API BACKEND =====
+  async function callClaude(systemPrompt, userMessage) {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+    const data = await response.json();
+    return data.content?.[0]?.text || '';
+  }
+
+  // ===== TOAST NOTIFICATION =====
+  function showToast(message, type = 'success') {
+    const existing = document.getElementById('hms-toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.id = 'hms-toast';
+    const colors = { success: '#00c97b', error: '#ff4757', info: '#1a6bff', warning: '#f5a623' };
+    toast.style.cssText = `
+      position:fixed; bottom:28px; right:28px; z-index:9999;
+      background:${colors[type]||colors.success}; color:#fff;
+      padding:14px 22px; border-radius:12px; font-size:14px; font-weight:600;
+      box-shadow:0 8px 30px rgba(0,0,0,0.25); display:flex; align-items:center; gap:10px;
+      animation:slideInRight 0.3s ease; max-width:360px;
+    `;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => { if(toast.parentNode) toast.remove(); }, 4000);
+  }
+
+  // ===== AI RESPONSE PANEL =====
+  function showAIResponse(containerId, html) {
+    let panel = document.getElementById(containerId);
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = containerId;
+      panel.style.cssText = `
+        background:linear-gradient(135deg,#f0f7ff,#e8f4ff); border:2px solid #1a6bff33;
+        border-radius:12px; padding:16px; margin-top:16px; font-size:13px; line-height:1.7;
+        color:#1a2332; position:relative;
+      `;
+      panel.innerHTML = `<div style="font-size:11px;font-weight:700;color:#1a6bff;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">🤖 AI Analysis</div><div id="${containerId}-content"></div>`;
+      const modalBody = document.querySelector('.modal[style*="block"] .modal-body') || document.querySelector('.modal:not([style*="none"]) .modal-body');
+      if (modalBody) modalBody.appendChild(panel);
+    }
+    document.getElementById(containerId + '-content').innerHTML = html;
+  }
+
+  function setLoading(btnEl, loading) {
+    if (loading) {
+      btnEl._origText = btnEl.innerHTML;
+      btnEl.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite"></span> Processing...';
+      btnEl.disabled = true;
+    } else {
+      btnEl.innerHTML = btnEl._origText;
+      btnEl.disabled = false;
+    }
+  }
+
+  // ===== CAPTCHA =====
+  let captchaVerified = false;
+  let captchaA, captchaB;
+
+  function startCaptcha() {
+    if(captchaVerified) return;
+    const box = document.getElementById('captchaCheck');
+    const spinner = document.getElementById('captchaSpinner');
+    spinner.style.display = 'block';
+    box.querySelector('.captcha-check').style.display = 'none';
+    setTimeout(() => {
+      spinner.style.display = 'none';
+      captchaA = Math.floor(Math.random()*10)+1;
+      captchaB = Math.floor(Math.random()*10)+1;
+      document.getElementById('mathQ').textContent = `What is ${captchaA} + ${captchaB}?`;
+      document.getElementById('mathAns').value = '';
+      document.getElementById('mathChallenge').classList.add('show');
+    }, 1200);
+  }
+
+  function verifyCaptcha() {
+    const ans = parseInt(document.getElementById('mathAns').value);
+    if(ans === captchaA + captchaB) {
+      captchaVerified = true;
+      document.getElementById('mathChallenge').classList.remove('show');
+      const box = document.getElementById('captchaCheck');
+      box.classList.add('checked');
+      document.getElementById('captchaBox').style.borderColor = 'var(--success)';
+    } else {
+      document.getElementById('mathAns').style.borderColor = 'var(--danger)';
+      document.getElementById('mathAns').value = '';
+      setTimeout(() => { document.getElementById('mathAns').style.borderColor = ''; }, 1000);
+    }
+  }
+
+  // ===== LOGIN =====
+  let selectedRole = 'Admin';
+  function selectRole(el, role) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedRole = role;
+  }
+
+  // Role permissions: which nav items & pages each role can see
+  const ROLE_CONFIG = {
+    Admin: {
+      nav: ['dashboard','patients','appointments','opd','emr','lab','pharmacy','radiology','staff','ward','surgery','ambulance','billing','insurance','inventory','hrm','reports','settings'],
+      defaultPage: 'dashboard',
+      label: 'Administrator',
+      color: '#1a6bff'
+    },
+    Doctor: {
+      nav: ['dashboard','patients','appointments','opd','emr','lab','radiology','ward','surgery','pharmacy'],
+      defaultPage: 'dashboard',
+      label: 'Doctor',
+      color: '#00c97b'
+    },
+    Nurse: {
+      nav: ['dashboard','patients','opd','emr','lab','pharmacy','ward','ambulance'],
+      defaultPage: 'dashboard',
+      label: 'Nurse',
+      color: '#17c0eb'
+    },
+    Receptionist: {
+      nav: ['dashboard','patients','appointments','opd','billing','insurance','ambulance'],
+      defaultPage: 'dashboard',
+      label: 'Receptionist',
+      color: '#f5a623'
+    },
+    Pharmacist: {
+      nav: ['dashboard','pharmacy','inventory','lab'],
+      defaultPage: 'pharmacy',
+      label: 'Pharmacist',
+      color: '#9c27b0'
+    },
+    Patient: {
+      nav: [], // Patient gets separate portal
+      defaultPage: null,
+      label: 'Patient',
+      color: '#ff4757'
+    }
+  };
+
+  // Nav item labels → page IDs mapping
+  const NAV_PAGES = {
+    'dashboard':'dashboard','patients':'patients','appointments':'appointments',
+    'opd':'opd','emr':'emr','lab':'lab','pharmacy':'pharmacy','radiology':'radiology',
+    'staff':'staff','ward':'ward','surgery':'surgery','ambulance':'ambulance',
+    'billing':'billing','insurance':'insurance','inventory':'inventory',
+    'hrm':'hrm','reports':'reports','settings':'settings'
+  };
+
+  function applyRoleAccess(role) {
+    const config = ROLE_CONFIG[role];
+    if (!config) return;
+
+    // Show/hide nav items based on allowed pages
+    document.querySelectorAll('.nav-item[onclick]').forEach(item => {
+      const onclickVal = item.getAttribute('onclick') || '';
+      const match = onclickVal.match(/showPage\('(\w+)'/);
+      if (match) {
+        const pageId = match[1];
+        item.style.display = config.nav.includes(pageId) ? '' : 'none';
+      }
+    });
+
+    // Hide nav-section labels that have no visible items after them
+    document.querySelectorAll('.nav-section').forEach(section => {
+      let next = section.nextElementSibling;
+      let hasVisible = false;
+      while (next && !next.classList.contains('nav-section')) {
+        if (next.classList.contains('nav-item') && next.style.display !== 'none') {
+          hasVisible = true; break;
+        }
+        next = next.nextElementSibling;
+      }
+      section.style.display = hasVisible ? '' : 'none';
+    });
+
+    // Add role badge to sidebar
+    const roleEl = document.getElementById('sidebarRole');
+    if (roleEl) {
+      roleEl.textContent = config.label;
+      roleEl.style.color = config.color;
+    }
+
+    // Show role badge in topbar
+    let badge = document.getElementById('roleBadge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'roleBadge';
+      badge.style.cssText = `padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;`;
+      document.querySelector('.topbar-right')?.prepend(badge);
+    }
+    badge.style.background = config.color;
+    badge.textContent = `${role} View`;
+  }
+
+  function doLogin() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const err = document.getElementById('loginError');
+    if(!captchaVerified) { err.style.display='block'; err.textContent='❌ Please complete the CAPTCHA verification first.'; return; }
+    if(!user || !pass) { err.style.display='block'; err.textContent='❌ Please enter username and password.'; return; }
+    if((user==='admin' && pass==='admin123') || (user==='doctor' && pass==='doctor123') || pass.length >= 4) {
+      err.style.display='none';
+      document.getElementById('loginPage').style.display='none';
+
+      if (selectedRole === 'Patient') {
+        // Show Patient Portal
+        document.getElementById('patientPortal').style.display='block';
+        document.getElementById('patientPortalName').textContent = user.charAt(0).toUpperCase()+user.slice(1);
+        const hour = new Date().getHours();
+        const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        document.getElementById('patientWelcomeMsg').textContent = `${greet}, ${user.charAt(0).toUpperCase()+user.slice(1)}! 👋`;
+      } else {
+        // Show main HMS app
+        document.getElementById('appPage').style.display='block';
+        const displayName = selectedRole === 'Doctor' ? 'Dr. '+user : user.charAt(0).toUpperCase()+user.slice(1);
+        document.getElementById('sidebarName').textContent = displayName;
+        document.getElementById('sidebarAvatar').textContent = user.substring(0,2).toUpperCase();
+        applyRoleAccess(selectedRole);
+
+        // Navigate to default page for role
+        const config = ROLE_CONFIG[selectedRole];
+        const defaultPage = config.defaultPage || 'dashboard';
+        const targetNav = document.querySelector(`.nav-item[onclick*="showPage('${defaultPage}'"]`);
+        showPage(defaultPage, targetNav);
+        renderPatientTable();
+      }
+    } else {
+      err.style.display='block'; err.textContent='❌ Invalid credentials. Try admin/admin123';
+    }
+  }
+
+  function doLogout() {
+    captchaVerified = false;
+    document.getElementById('captchaCheck').classList.remove('checked');
+    document.getElementById('captchaBox').style.borderColor = '';
+    document.getElementById('loginPage').style.display='flex';
+    document.getElementById('appPage').style.display='none';
+    document.getElementById('patientPortal').style.display='none';
+    // Reset nav visibility
+    document.querySelectorAll('.nav-item, .nav-section').forEach(el => el.style.display = '');
+    const badge = document.getElementById('roleBadge');
+    if (badge) badge.remove();
+  }
+
+  // ===== PATIENT AI ASSISTANT =====
+  async function askPatientAI(btn) {
+    const input = document.getElementById('patientAIInput');
+    const q = input?.value?.trim();
+    if (!q) { showToast('❌ Please type a question first', 'error'); return; }
+    setLoading(btn, true);
+    try {
+      const answer = await callClaude(
+        'You are a compassionate patient health assistant at MediCore hospital. The patient is Raj Kumar (45M, Cardiologist patient on Aspirin 75mg, Metoprolol 25mg, Atorvastatin 40mg). Answer their question in simple, friendly language — avoid medical jargon. Use HTML for formatting. Keep responses under 150 words. Always remind them to consult their doctor for medical decisions.',
+        q
+      );
+      const respDiv = document.getElementById('patientAIResponse');
+      respDiv.style.display = 'block';
+      respDiv.innerHTML = answer;
+      input.value = '';
+    } catch(e) {
+      showToast('❌ AI assistant error: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== NAVIGATION =====
+  const pageTitles = {
+    dashboard:'Dashboard', patients:'Patient Management', appointments:'Appointments',
+    opd:'OPD / IPD Management', emr:'Electronic Medical Records', lab:'Laboratory',
+    pharmacy:'Pharmacy', radiology:'Radiology & Imaging', staff:'Staff & Doctors',
+    ward:'Wards & Beds', surgery:'Surgery / OT', ambulance:'Ambulance Management',
+    billing:'Billing & Payments', insurance:'Insurance', inventory:'Inventory',
+    hrm:'HRM & Payroll', reports:'Reports & Analytics', settings:'Settings'
+  };
+
+  function showPage(pageId, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const p = document.getElementById('page-'+pageId);
+    if(p) p.classList.add('active');
+    if(navEl) navEl.classList.add('active');
+    document.getElementById('pageTitle').textContent = pageTitles[pageId] || pageId;
+    closeNotif();
+  }
+
+  // ===== MODALS =====
+  let currentModal = null;
+  function openModal(modalId) {
+    document.querySelectorAll('.modal').forEach(m => m.style.display='none');
+    const m = document.getElementById('modal-'+modalId);
+    if(m) { m.style.display='block'; currentModal=modalId; }
+    document.getElementById('modalOverlay').classList.add('show');
+    // Clean up old AI panels
+    document.querySelectorAll('[id$="-ai"]').forEach(el => el.remove());
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+    document.querySelectorAll('.modal').forEach(m => m.style.display='none');
+    currentModal = null;
+  }
+  function closeModalOnOverlay(e) {
+    if(e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  // ===== NOTIFICATIONS =====
+  function toggleNotif() {
+    document.getElementById('notifPanel').classList.toggle('show');
+  }
+  function closeNotif() {
+    document.getElementById('notifPanel').classList.remove('show');
+  }
+  document.addEventListener('click', function(e) {
+    if(!document.getElementById('notifBtn').contains(e.target) && !document.getElementById('notifPanel').contains(e.target)) closeNotif();
+  });
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && document.getElementById('loginPage').style.display !== 'none') doLogin();
+    if(e.key === 'Enter' && document.getElementById('mathChallenge').classList.contains('show')) verifyCaptcha();
+    if(e.key === 'Escape') closeModal();
+  });
+
+  // ===== PATIENT TABLE RENDER =====
+  function renderPatientTable() {
+    const tbody = document.getElementById('patientTableBody');
+    if (!tbody) return;
+    const statusMap = { Critical:'badge-danger', Stable:'badge-success', Observation:'badge-warning' };
+    tbody.innerHTML = store.patients.map(p => `
+      <tr>
+        <td><strong>${p.id}</strong></td>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <div class="patient-avatar">${p.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+          <div><strong>${p.name}</strong><div style="font-size:12px;color:var(--text-muted)">${p.gender}, ${p.age}y</div></div>
+        </div></td>
+        <td>${p.dept}</td>
+        <td>${p.doctor}</td>
+        <td>${p.admitted}</td>
+        <td><span class="badge ${statusMap[p.status]||'badge-neutral'}">${p.status}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="viewPatient('${p.id}')">View</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deletePatient('${p.id}')">✕</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function deletePatient(id) {
+    store.patients = store.patients.filter(p => p.id !== id);
+    renderPatientTable();
+    showToast('🗑️ Patient record removed', 'warning');
+  }
+
+  function viewPatient(id) {
+    const p = store.patients.find(pt => pt.id === id);
+    if (!p) return;
+    document.querySelector('#modal-viewPatient .modal-header h3').textContent = `🏥 ${p.name} (${p.id})`;
+    openModal('viewPatient');
+  }
+
+  // ===== REGISTER PATIENT (AI-Powered) =====
+  async function registerPatient(btn) {
+    const modal = document.getElementById('modal-addPatient');
+    const inputs = modal.querySelectorAll('input, select, textarea');
+    const fname = inputs[0].value.trim();
+    const lname = inputs[1].value.trim();
+    const dob = inputs[2].value;
+    const gender = inputs[3].value;
+    const phone = inputs[4].value.trim();
+    const blood = inputs[5].value;
+    const address = inputs[6].value.trim();
+    const dept = inputs[7].value;
+    const doctor = inputs[8].value;
+    const insurance = inputs[9].value.trim();
+    const emergencyContact = inputs[10].value.trim();
+    const complaint = inputs[11].value.trim();
+
+    if (!fname || !lname) { showToast('❌ Please enter patient name', 'error'); return; }
+    if (!dob) { showToast('❌ Please enter date of birth', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const age = new Date().getFullYear() - new Date(dob).getFullYear();
+      const newId = 'P-' + (10246 + store.patients.length);
+      const today = now.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+
+      const aiAnalysis = await callClaude(
+        'You are an expert hospital triage nurse. Given patient registration data, provide a brief clinical intake summary with: (1) estimated triage priority, (2) suggested initial workup based on the complaint, (3) any relevant precautions. Be concise, use HTML for formatting (bold key points, use colored spans for priority). Keep under 120 words.',
+        `Patient: ${fname} ${lname}, Age: ${age}, Gender: ${gender}, Blood: ${blood}, Dept: ${dept}, Doctor: ${doctor}, Chief Complaint: "${complaint || 'Not specified'}"`
+      );
+
+      store.patients.unshift({ id: newId, name: `${fname} ${lname}`, age, gender, blood, dept, doctor, status:'Stable', phone, admitted: today });
+      renderPatientTable();
+      showAIResponse('register-patient-ai', aiAnalysis);
+      showToast(`✅ Patient ${fname} ${lname} registered as ${newId}`);
+      modal.querySelectorAll('input, textarea').forEach(i => i.value = '');
+    } catch(e) {
+      showToast('❌ Registration failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== BOOK APPOINTMENT (AI-Powered) =====
+  async function bookAppointment(btn) {
+    const modal = document.getElementById('modal-addAppt');
+    const inputs = modal.querySelectorAll('input, select, textarea');
+    const patient = inputs[0].value.trim();
+    const doctor = inputs[1].value;
+    const date = inputs[2].value;
+    const time = inputs[3].value;
+    const type = inputs[4].value;
+    const dept = inputs[5].value;
+    const notes = inputs[6]?.value?.trim() || '';
+
+    if (!patient) { showToast('❌ Please enter patient name', 'error'); return; }
+    if (!date || !time) { showToast('❌ Please select date and time', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const aiAdvice = await callClaude(
+        'You are a hospital scheduling assistant. Given appointment details, provide: (1) appointment confirmation summary, (2) pre-appointment instructions for the patient (what to bring, preparation), (3) estimated duration. Use simple HTML formatting, keep under 100 words.',
+        `Patient: ${patient}, Doctor: ${doctor}, Date: ${date}, Time: ${time}, Type: ${type}, Dept: ${dept}, Notes: "${notes}"`
+      );
+
+      store.appointments.push({ time, patient, doctor, type, status:'Scheduled' });
+      showAIResponse('book-appt-ai', aiAdvice);
+      showToast(`✅ Appointment booked for ${patient} with ${doctor} on ${date}`);
+    } catch(e) {
+      showToast('❌ Booking failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== LAB TEST REQUEST (AI-Powered) =====
+  async function submitLabTest(btn) {
+    const modal = document.getElementById('modal-addTest');
+    const inputs = modal.querySelectorAll('input, select, textarea');
+    const patient = inputs[0].value.trim();
+    const doctor = inputs[1].value;
+    const testType = inputs[2].value;
+    const priority = inputs[3].value;
+    const notes = inputs[4]?.value?.trim() || '';
+
+    if (!patient) { showToast('❌ Please enter patient name', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const aiInterpret = await callClaude(
+        'You are a clinical pathologist. Given a lab test request, provide: (1) what this test measures and why it matters, (2) what values to watch for, (3) sample collection requirements. Use HTML formatting with bold highlights. Keep under 120 words.',
+        `Patient: ${patient}, Ordered by: ${doctor}, Test: ${testType}, Priority: ${priority}, Clinical Notes: "${notes}"`
+      );
+
+      showAIResponse('lab-test-ai', aiInterpret);
+      showToast(`✅ ${testType} test requested for ${patient} — Priority: ${priority}`);
+      modal.querySelectorAll('input, textarea').forEach(i => i.value = '');
+    } catch(e) {
+      showToast('❌ Test request failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== ADD STAFF (AI-Powered) =====
+  async function addStaffMember(btn) {
+    const modal = document.getElementById('modal-addStaff');
+    const inputs = modal.querySelectorAll('input, select');
+    const name = inputs[0].value.trim();
+    const role = inputs[1].value;
+    const spec = inputs[2].value.trim();
+    const dept = inputs[3].value;
+    const phone = inputs[4].value.trim();
+    const email = inputs[5].value.trim();
+    const shift = inputs[6].value;
+    const joinDate = inputs[7].value;
+
+    if (!name) { showToast('❌ Please enter staff name', 'error'); return; }
+    if (!phone) { showToast('❌ Please enter phone number', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const aiWelcome = await callClaude(
+        'You are an HR manager at a hospital. Given new staff details, create: (1) a brief onboarding checklist (3-4 items), (2) department-specific orientation note, (3) key compliance requirements. Use HTML with bullet points. Keep under 120 words.',
+        `Name: ${name}, Role: ${role}, Specialization: ${spec}, Dept: ${dept}, Shift: ${shift}, Join Date: ${joinDate}`
+      );
+
+      const newId = `${role[0]}-${100 + store.staff.length + 1}`;
+      store.staff.push({ id: newId, name, role, spec, dept, shift, status:'On Duty' });
+      showAIResponse('add-staff-ai', aiWelcome);
+      showToast(`✅ ${role} ${name} added to ${dept}`);
+      modal.querySelectorAll('input').forEach(i => i.value = '');
+    } catch(e) {
+      showToast('❌ Staff addition failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== GENERATE BILL (AI-Powered) =====
+  async function generateBill(btn) {
+    const modal = document.getElementById('modal-newBill');
+    const inputs = modal.querySelectorAll('input, select');
+    const patient = inputs[0].value.trim();
+    const invoiceDate = inputs[1].value;
+    const paymentMode = inputs[2].value;
+    const discount = parseFloat(inputs[3].value) || 0;
+
+    if (!patient) { showToast('❌ Please enter patient name', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const total = 221700;
+      const discounted = total * (1 - discount/100);
+      const billId = 'INV-' + (3001 + store.bills.length);
+
+      const aiSummary = await callClaude(
+        'You are a hospital billing specialist. Given billing details, provide: (1) final bill summary with GST breakdown, (2) payment instructions for the chosen mode, (3) insurance claim guidance if applicable. Format with HTML. Keep under 120 words.',
+        `Patient: ${patient}, Invoice: ${billId}, Date: ${invoiceDate}, Services: Room(₹25,000) + Consultation(₹5,000) + Surgery(₹1,80,000) + Lab(₹3,500) + Medicines(₹8,200), Discount: ${discount}%, Final Amount: ₹${discounted.toLocaleString('en-IN')}, Payment Mode: ${paymentMode}`
+      );
+
+      store.bills.push({ id: billId, patient, amount: discounted, mode: paymentMode, date: invoiceDate });
+      showAIResponse('new-bill-ai', aiSummary);
+      showToast(`✅ Invoice ${billId} generated for ${patient} — ₹${discounted.toLocaleString('en-IN')}`);
+    } catch(e) {
+      showToast('❌ Billing failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== ADD INVENTORY (AI-Powered) =====
+  async function addInventoryItem(btn) {
+    const modal = document.getElementById('modal-addInventory');
+    const inputs = modal.querySelectorAll('input, select');
+    const name = inputs[0].value.trim();
+    const category = inputs[1].value;
+    const qty = parseInt(inputs[2].value) || 0;
+    const unit = inputs[3].value;
+    const expiry = inputs[4].value;
+    const supplier = inputs[5].value.trim();
+    const cost = parseFloat(inputs[6].value) || 0;
+    const reorderLevel = parseInt(inputs[7].value) || 0;
+
+    if (!name) { showToast('❌ Please enter item name', 'error'); return; }
+    if (!qty) { showToast('❌ Please enter quantity', 'error'); return; }
+
+    setLoading(btn, true);
+    try {
+      const aiCheck = await callClaude(
+        'You are a hospital pharmacist and inventory manager. Given item details, provide: (1) storage recommendations, (2) expiry alert if within 6 months, (3) reorder strategy. Use HTML. Keep under 100 words.',
+        `Item: ${name}, Category: ${category}, Qty: ${qty} ${unit}, Expiry: ${expiry}, Supplier: ${supplier}, Unit Cost: ₹${cost}, Reorder Level: ${reorderLevel}`
+      );
+
+      store.inventory.push({ name, category, qty, unit, expiry, supplier, cost, reorderLevel });
+      showAIResponse('inventory-ai', aiCheck);
+      showToast(`✅ ${name} (${qty} ${unit}) added to inventory`);
+      modal.querySelectorAll('input').forEach(i => i.value = '');
+    } catch(e) {
+      showToast('❌ Inventory update failed: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== DISPENSE PRESCRIPTION (AI-Powered) =====
+  async function dispensePrescription(btn, rxNum, patient, drugs) {
+    setLoading(btn, true);
+    try {
+      const aiNote = await callClaude(
+        'You are a clinical pharmacist. Given a prescription being dispensed, provide a brief: (1) dispensing confirmation, (2) patient medication counseling points (dosage reminders, side effects to watch), (3) drug interaction flag if relevant. Use HTML. Keep under 120 words.',
+        `Prescription: ${rxNum}, Patient: ${patient}, Items: ${drugs} drugs being dispensed`
+      );
+
+      // Update button to show dispensed
+      btn.outerHTML = `<span class="badge badge-success">Dispensed ✓</span>`;
+
+      // Show AI note below table
+      const card = document.querySelector('#page-pharmacy .card');
+      let panel = document.getElementById('dispense-ai');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'dispense-ai';
+        panel.style.cssText = 'background:linear-gradient(135deg,#f0f7ff,#e8f4ff);border:2px solid #1a6bff33;border-radius:12px;padding:16px;margin:16px 24px 0;font-size:13px;line-height:1.7;';
+        panel.innerHTML = `<div style="font-size:11px;font-weight:700;color:#1a6bff;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">🤖 Pharmacist Notes</div><div id="dispense-ai-content"></div>`;
+        card.appendChild(panel);
+      }
+      document.getElementById('dispense-ai-content').innerHTML = aiNote;
+      showToast(`✅ ${rxNum} dispensed to ${patient}`);
+    } catch(e) {
+      showToast('❌ Dispensing failed: ' + e.message, 'error');
+      setLoading(btn, false);
+    }
+  }
+
+  // ===== PRINT LAB REPORT (AI-Powered) =====
+  async function printLabReport(btn) {
+    setLoading(btn, true);
+    try {
+      const aiInterpretation = await callClaude(
+        'You are a senior pathologist. Given CBC results with abnormal values, write a brief clinical interpretation: (1) summarize key findings, (2) clinical significance, (3) recommended follow-up. Use HTML with colored highlights for abnormal values. Keep under 130 words.',
+        'CBC Results: Hemoglobin 11.2 g/dL (LOW), WBC Count 14,500/µL (HIGH - Critical), Platelets 240,000/µL (Normal), RBC 4.2 M/µL (LOW), Hematocrit 38% (LOW). Patient: Raj Kumar, 45M'
+      );
+
+      const modal = document.getElementById('modal-labResult');
+      let panel = document.getElementById('lab-interp-ai');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'lab-interp-ai';
+        panel.style.cssText = 'background:linear-gradient(135deg,#fff8e6,#fff3cd);border:2px solid #f5a62333;border-radius:12px;padding:16px;margin-top:16px;font-size:13px;line-height:1.7;';
+        panel.innerHTML = `<div style="font-size:11px;font-weight:700;color:#c47d00;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">🔬 Pathologist Interpretation</div><div id="lab-interp-content"></div>`;
+        modal.querySelector('.modal-body').appendChild(panel);
+      }
+      document.getElementById('lab-interp-content').innerHTML = aiInterpretation;
+      showToast('📄 Lab report interpretation generated');
+    } catch(e) {
+      showToast('❌ Error: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== DISCHARGE PATIENT (AI-Powered) =====
+  async function dischargePatient(btn) {
+    setLoading(btn, true);
+    try {
+      const aiDischarge = await callClaude(
+        'You are a senior physician. Generate a discharge summary for a patient with acute myocardial infarction: include (1) discharge instructions, (2) medication list reminders, (3) follow-up schedule, (4) warning signs to watch for. Use HTML with clear formatting. Keep under 150 words.',
+        'Patient: Raj Kumar, 45M, Diagnosis: Acute MI, Stay: 5 days, Treating: Dr. Shah (Cardiology), Current meds: Aspirin 75mg, Metoprolol 25mg, Atorvastatin 40mg'
+      );
+
+      const modal = document.getElementById('modal-viewPatient');
+      let panel = document.getElementById('discharge-ai');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'discharge-ai';
+        panel.style.cssText = 'background:linear-gradient(135deg,#e8faf3,#d4f7e8);border:2px solid #00c97b33;border-radius:12px;padding:16px;margin-top:16px;font-size:13px;line-height:1.7;';
+        panel.innerHTML = `<div style="font-size:11px;font-weight:700;color:#00a864;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">📋 Discharge Summary</div><div id="discharge-content"></div>`;
+        modal.querySelector('.modal-body').appendChild(panel);
+      }
+      document.getElementById('discharge-content').innerHTML = aiDischarge;
+      showToast('✅ Discharge summary generated for Raj Kumar');
+    } catch(e) {
+      showToast('❌ Error: ' + e.message, 'error');
+    }
+    setLoading(btn, false);
+  }
+
+  // ===== GLOBAL SEARCH =====
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.querySelector('.search-bar input');
+    if (searchInput) {
+      searchInput.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter') {
+          const q = searchInput.value.trim().toLowerCase();
+          if (!q) return;
+          const found = store.patients.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+          if (found.length) {
+            showToast(`🔍 Found ${found.length} patient(s) matching "${searchInput.value}"`);
+            showPage('patients', document.querySelector('[onclick*="patients"]'));
+          } else {
+            showToast(`🔍 No patients found for "${searchInput.value}"`, 'warning');
+          }
+        }
+      });
+    }
+    renderPatientTable();
+  });
+</script>
+
+<style>
+  .bg-swatch {
+    height: 40px; border-radius: 10px; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s;
+    position: relative;
+  }
+  .bg-swatch:hover { transform: scale(1.08); border-color: var(--primary); }
+  .bg-swatch.active::after {
+    content: '✓'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--primary);
+  }
+  .bg-swatch[data-color="#1a2332"].active::after,
+  .bg-swatch[data-color="#0f1923"].active::after { color: #fff; }
+  @keyframes slideInRight {
+    from { opacity:0; transform:translateX(40px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+</style>
+
+<script>
+  // ===== BACKGROUND COLOR CHANGER =====
+  function applyBgColor(color) {
+    document.documentElement.style.setProperty('--bg', color);
+    document.body.style.background = color;
+    const preview = document.getElementById('bgPreview');
+    if (preview) { preview.style.background = color; preview.textContent = color; }
+    const picker = document.getElementById('bgColorPicker');
+    const hexInput = document.getElementById('bgColorHex');
+    if (picker) picker.value = color;
+    if (hexInput) hexInput.value = color;
+    document.querySelectorAll('.bg-swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.color === color);
+    });
+    const isDark = isDarkColor(color);
+    if (isDark) {
+      document.documentElement.style.setProperty('--text', '#e8edf5');
+      document.documentElement.style.setProperty('--text-muted', '#8899bb');
+      document.documentElement.style.setProperty('--card', '#1e2d42');
+      document.documentElement.style.setProperty('--border', '#2a3d5c');
+      document.documentElement.style.setProperty('--shadow', '0 2px 20px rgba(0,0,0,0.3)');
+    } else {
+      document.documentElement.style.setProperty('--text', '#1a2332');
+      document.documentElement.style.setProperty('--text-muted', '#6b7a99');
+      document.documentElement.style.setProperty('--card', '#ffffff');
+      document.documentElement.style.setProperty('--border', '#e4eaf4');
+      document.documentElement.style.setProperty('--shadow', '0 2px 20px rgba(26,107,255,0.08)');
+    }
+    localStorage.setItem('hms_bg', color);
+    showToast('🎨 Background updated', 'info');
+  }
+
+  function applyCustomBg() {
+    const hexInput = document.getElementById('bgColorHex');
+    const color = hexInput ? hexInput.value.trim() : '';
+    if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+      applyBgColor(color);
+    } else {
+      showToast('❌ Enter a valid hex color like #f0f4f8', 'error');
+    }
+  }
+
+  function applySidebarColor(color) {
+    document.documentElement.style.setProperty('--sidebar', color);
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) sidebar.style.background = color;
+    localStorage.setItem('hms_sidebar', color);
+  }
+
+  function resetColors() {
+    applyBgColor('#f0f4f8');
+    applySidebarColor('#0a1628');
+    const sc = document.getElementById('sidebarColorPicker');
+    if (sc) sc.value = '#0a1628';
+    showToast('↺ Colors reset to default', 'info');
+  }
+
+  function isDarkColor(hex) {
+    try {
+      const r = parseInt(hex.slice(1,3),16);
+      const g = parseInt(hex.slice(3,5),16);
+      const b = parseInt(hex.slice(5,7),16);
+      return (r*0.299 + g*0.587 + b*0.114) < 100;
+    } catch(e) { return false; }
+  }
+
+  // Init swatches + restore saved preferences
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.bg-swatch').forEach(s => {
+      s.addEventListener('click', () => applyBgColor(s.dataset.color));
+    });
+    const picker = document.getElementById('bgColorPicker');
+    const hexInput = document.getElementById('bgColorHex');
+    if (picker) {
+      picker.addEventListener('input', e => {
+        if (hexInput) hexInput.value = e.target.value;
+        applyBgColor(e.target.value);
+      });
+    }
+    if (hexInput) {
+      hexInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustomBg(); });
+    }
+    const sc = document.getElementById('sidebarColorPicker');
+    if (sc) sc.addEventListener('input', e => applySidebarColor(e.target.value));
+
+    // Restore saved preferences
+    const savedBg = localStorage.getItem('hms_bg');
+    const savedSidebar = localStorage.getItem('hms_sidebar');
+    if (savedBg) { applyBgColor(savedBg); if (picker) picker.value = savedBg; if (hexInput) hexInput.value = savedBg; }
+    else { document.querySelector('.bg-swatch')?.classList.add('active'); }
+    if (savedSidebar) { applySidebarColor(savedSidebar); if (sc) sc.value = savedSidebar; }
+  });
+</script>
+</body>
+</html>
